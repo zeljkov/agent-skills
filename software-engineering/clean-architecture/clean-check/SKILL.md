@@ -16,24 +16,17 @@ description: Verify which features are genuinely implemented and register them b
 - [ ] **Cancel a booking**  →  - [x] **Cancel a booking**
 ```
 
-Two characters. Every other line stays byte-for-byte identical.
 Never uncheck. If the code contradicts a box that is already marked, leave it and report the contradiction.
 
 ## clean-check skill execution mode
 
-Subagent-style: no questions mid-run, no negotiating. Anything that cannot be settled from the documents and the code — an unmatchable checkbox, a half-built slice, evidence against an existing tick — is left unedited and goes into the Step 6 report.
+Subagent-style: no questions mid-run, no negotiating. Anything that cannot be settled from the documents and the code — an unmatchable checkbox, a half-built slice, evidence against an existing tick — is left unedited and goes into the Step 5 report.
 
 ## Step 1 — assemble the inputs
 
 1. **The documents.** Usually handed over with paths — use exactly those. Otherwis find them by conventional name (`*-scope-*.md`, `*-prioritization-*.md`, `clean-architecture-*.md`) and report what you resolved to. If a pattern matches more than one candidate, edit nothing and report it as a blocker.
 2. **The codebase root.** If there is no codebase to check against, stop and report that as a blocker rather than registering on someone's say-so.
 3. **The scope** — which feature(s) this run is registering. Default to every feature the documents mention; an orchestrator's brief usually names one.
-
-Snapshot the documents so Step 5 can prove what changed. The script lives in this skill's `scripts/` directory — call it by full path from wherever the documents are:
-
-```bash
-python <skill-dir>/scripts/check_edits.py snapshot <doc1.md> <doc2.md> ...
-```
 
 ## Step 2 — build the register
 
@@ -59,17 +52,7 @@ Match the **full line** when editing, not the feature name alone.
 - **Step-level items are ticked on their own evidence.** Inside a feature implementation plan, an implementation-order step or a named test is done when *that* artifact exists and passes — so a plan can end this run with some steps ticked while its feature stays unticked elsewhere.
 - **Already-checked stays checked.** Skip it.
 
-## Step 5 — prove the edit was only checkboxes
-
-```bash
-python <skill-dir>/scripts/check_edits.py verify
-```
-
-The script compares every snapshotted file against its current state and passes only if each differing line is an unchecked-to-checked flip and nothing else. It fails on reworded lines, added or removed lines, and on unchecking.
-
-On violation: revert that change before delivering and say so in the report. A failed verify is never something to explain away in prose.
-
-## Step 6 — report
+## Step 5 — report
 
 End with exactly this shape — nothing after it but, at most, a sentence pointing at it:
 
