@@ -1,13 +1,14 @@
 ---
-name: clean-check
-description: Verifying features which are generally implemented and registers them by marking checkboxes across every Clean Architecture implementation document — features breakdown, development plan, master implementation document, and feature implementation plans. Marking a box is the only edit it ever makes — no rewording, no reordering, no status notes, no unchecking. Use whenever a feature has just been implemented and the documents need to catch up, whenever the user asks to mark, check off, tick, update progress on, or reconcile a breakdown / development plan / implementation plan against the code, and whenever a conductor skill (e.g. clean-start) hands over a registration brief after a build. Use it even when the user only says "update the working docs" — it is the only skill allowed to change those documents.
+name: clean-start
+description: Plan or implement a provided requirement as the starting point (or a major extension) of a Clean Architecture project, iterating features based on priorities and producing a Clean Architecture (or layered/onion/hexagonal architecture) feature implementation plans and, optionally, the working implementations, tied together by a master implementation document. Delegates planning to clean-architecture, building to clean-feature, and verification to clean-check. Use this whenever the user has a requirement with a breakdown and priorities and wants it built out, planned, or turned into features implementation plans — including when they just say "implement the plan", "start building", or "plan these features".
+argument-hint: <requirement: features breakdown and development plan>
 ---
 
 # Clean Start — Requirement → (Agreed) Plan → (Working Code)
 
 Use a procesed requirement — its features breakdown and its development plan — and carry it, iterating feature-by-feature and in priority order, through alignment, planning, implementation, and verification, until the whole scope is planned or implemented and a resulting master implementation document ties everything together.
 
-Work as the run's **conductor, not its craftsman**. Plans come from the clean-architecture skill, implementations from clean-feature, verifications from clean-check. What this skill owns is the sequence, the settings, the conversation with the user, and the record that binds the artifacts to the requirement they came from.
+Work as the run's **orchestrator, not its craftsman**. Plans come from the clean-architecture skill, implementations from clean-feature, verifications from clean-check. What this skill owns is the sequence, the settings, the conversation with the user, and the record that binds the artifacts to the requirement they came from.
 
 ## Inputs
 
@@ -124,9 +125,9 @@ It builds in the plan's order, from the inside out: Domain entities with their i
 
 It returns what was built, where, and whether the build and tests are green. **Do not move on while red.** If implementation reveals the plan was wrong — a library cannot do what it assumed, an invariant does not hold, a port is missing — stop, return to Phase 2 to fix the plan, then rebuild. Never let the code diverge from its plan; every document this skill produces is derived from those plans.
 
-### Phase 4 — register the step (clean-check subagent)
+### Phase 4 — register the step (clean-check, inline)
 
-Instantiate a subagent that runs the **clean-check** skill to close out the step: verify what was produced against the feature's plan and the Dependency Rule, confirm that the feature's stated verification actually holds, and then **register the feature back into the two source documents**.
+Run the **clean-check** skill **in this stream, not in a subagent** — registration is the orchestrator's own assertion, so its evidence stays in the orchestrator's context. Give it the two source documents' paths, the feature implementation plan, the feature entry verbatim, and the codebase root: it verifies what was produced against the plan and the Dependency Rule, confirms the feature's stated verification holds, and then **registers the feature back into the provided source documents**.
 
 Registration is additive annotation only. Phase 1 is the only phase that changes what a feature *says*; Phase 4 merely marks that it was built.
 
@@ -168,7 +169,7 @@ The two per-feature stops do different jobs: **Align settles the feature's shape
 
 Two things interrupt the run regardless of pacing: a contradiction between feature plans (Phase 2), and a correction that invalidates something the user already confirmed. `end-only` means "don't stop for routine progress", not "don't stop when the agreed shape changed".
 
-**Parallelism.** features that depend on nothing in flight may run through Phases 2, 3, and 4 in parallel subagents — but only in `end-only` pacing (`per-feature` is serial by definition), and never before the first feature has completed, since the first plan is what the others inherit their conventions from. Never parallelize across a dependency edge.
+**Parallelism.** features that depend on nothing in flight may run through Phases 2 and 3 in parallel subagents — Phase 4 runs inline, one feature at a time, after the builds it registers have returned — but only in `end-only` pacing (`per-feature` is serial by definition), and never before the first feature has completed, since the first plan is what the others inherit their conventions from. Never parallelize across a dependency edge.
 
 ## Step 2 — the master implementation document
 

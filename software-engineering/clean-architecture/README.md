@@ -8,7 +8,7 @@ The pack is built on a strict separation of roles: one skill conducts, one plans
 
 | Skill | Role | Invoke | Function |
 |---|---|---|---|
-| **clean-start** | Conductor | `/clean-start <features breakdown + development plan>` | Traverses a processed requirement feature by feature, in priority order, through Align → Plan → Build → Register — and ties everything together with a master implementation document. |
+| **clean-start** | Orchestrator | `/clean-start <features breakdown + development plan>` | Traverses a processed requirement feature by feature, in priority order, through Align → Plan → Build → Register — and ties everything together with a master implementation document. |
 | **clean-architecture** | Planner | `/clean-architecture <requirement or feature>` | Produces the plan document: a general layer-by-layer, phased plan for a whole requirement, or a single feature traced as a vertical slice through every layer. Plans only — writes no production code. |
 | **clean-feature** | Executor | `/clean-feature <feature implementation plan>` | Executes a plan as written: builds the vertical slice inside-out (Domain → Application → Adapters → Wiring) with tests alongside each step and the Dependency Rule enforced at write time. |
 | **clean-check** | Verifier | `/clean-check <documents + the feature just built>` | Verifies a finished feature against its plan and the codebase — artifacts in the layers the plan puts them in, the slice wired end to end, every result-type outcome mapped and tested, verification green — then registers it by ticking the boxes in every document that carries one. Ticking is the only edit it makes. |
@@ -37,11 +37,12 @@ Every skill also works on its own:
 - **Have a plan and want it built?** Invoke `clean-feature` with the plan's path. It treats the plan as a contract: mechanical gaps get filled in the project's dialect and recorded as deviations; structural defects stop the build and go back to planning rather than being worked around.
 - **Feature built and the documents stale?** Invoke `clean-check` with the documents and the codebase. It verifies before it registers — never on a red build, never on file existence alone — and it never asks a question mid-run: anything it can't match or verify is left untouched and named in its registration report.
 
-Three design decisions hold the pack together:
+Four design decisions hold the pack together:
 
 1. **There is no project-wide architecture stage.** The first feature's plan fixes the stack, the layer layout, the naming, and the ports; every later feature inherits those conventions because each planning and building subagent receives the paths of all earlier plans. Contradictions between plans are never left standing — the earlier plan is updated, visibly, with its reason.
-2. **Planner and executor share one operating pattern.** Both `clean-architecture` and `clean-feature` detect whether a person invoked them (interactive — ask, confirm, converse) or a conductor did (orchestrated — never stop to ask; make the most defensible call, record it, and return it in a structured result contract). That is what lets `clean-start` run unattended without any skill guessing silently.
-3. **The source documents are ticked, never rewritten.** Each one belongs to the skill that produced it — feature names and descriptions to the breakdown, priorities to the development plan, plan content to `clean-architecture`. `clean-check` is the only skill that touches them afterwards, and the single change it may make is flipping an unchecked box to a checked one. It snapshots every file before editing and proves the diff afterwards with `scripts/check_edits.py`, which fails on a reworded line, an added or removed line, and on unchecking. A registrar that also tidies prose would silently rewrite decisions it never made, in the one place everything downstream trusts.
+2. **Planner and executor are delegated; the registrar is not.** `clean-architecture` and `clean-feature` run as subagents under `clean-start`; `clean-check` runs inline in the orchestrator's own stream, so the evidence behind every tick stays in context.
+3. **Planner and executor share one operating pattern.** Both `clean-architecture` and `clean-feature` detect whether a person invoked them (interactive — ask, confirm, converse) or a orchestrator did (orchestrated — never stop to ask; make the most defensible call, record it, and return it in a structured result contract). That is what lets `clean-start` run unattended without any skill guessing silently.
+4. **The source documents are ticked, never rewritten.** Each one belongs to the skill that produced it — feature names and descriptions to the breakdown, priorities to the development plan, plan content to `clean-architecture`. `clean-check` is the only skill that touches them afterwards, and the single change it may make is flipping an unchecked box to a checked one. A registrar that also tidies prose would silently rewrite decisions it never made, in the one place everything downstream trusts.
 
 ## Shared references
 
@@ -86,8 +87,6 @@ Claude will execute the plan as written: the domain change with its invariant te
 ## Customizing
 
 Each skill is a plain Markdown file (`SKILL.md`, plus the shared templates under `clean-feature/references/` and `clean-check`'s own two). Renamed your layers, prefer records everywhere, use a different test stack? Edit the templates once and every future plan and slice follows suit. The skills are the executable version of your team's conventions doc.
-
-`clean-check` has one extra moving part: `scripts/check_edits.py`, the guard that enforces ticking-only. If your documents use a checkbox convention it doesn't recognize, that script and `document-map.md` are the two places to adjust.
 
 ---
 

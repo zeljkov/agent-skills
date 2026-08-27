@@ -23,7 +23,7 @@ Step-level items inside a feature implementation plan are the exception, and the
 ## When the code and the plan disagree
 
 - The plan **records** the deviation (clean-feature notes mechanical gaps in the plan as it builds) — fine, that is the plan and the code agreeing about a difference. Verify against the recorded version.
-- The code **silently** differs — a port with a different shape, an outcome that isn't in the result type, a rule that moved layers. Do not tick, and do not fix either side. Report it as a contradiction: which section, what the code does instead. Deciding between them belongs to clean-architecture or the conductor, never to the registrar.
+- The code **silently** differs — a port with a different shape, an outcome that isn't in the result type, a rule that moved layers. Do not tick, and do not fix either side. Report it as a contradiction: which section, what the code does instead. Deciding between them belongs to clean-architecture or the orchestrator, never to the registrar.
 
 ## When a checked box no longer holds
 

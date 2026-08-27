@@ -35,9 +35,9 @@ Named `<short-name>-prioritization-<YYYYMMDD>.md`. Contains the same features as
 
 ## 3. Master implementation document (from `clean-start` skill)
 
-The conductor's run record: the features in build order with pointers to each one's implementation plan, plus the run's phases. Its exact shape belongs to clean-start and may vary between runs, so treat it **structurally rather than by template**: any `- [ ]` line that names a feature is the same fact as that feature's box in the breakdown and the development plan, and any `- [ ]` line naming a run phase or step is its own fact, verified on its own evidence.
+The orchestrator's run record: the features in build order with pointers to each one's implementation plan, plus the run's phases. Its exact shape belongs to clean-start and may vary between runs, so treat it **structurally rather than by template**: any `- [ ]` line that names a feature is the same fact as that feature's box in the breakdown and the development plan, and any `- [ ]` line naming a run phase or step is its own fact, verified on its own evidence.
 
-Match here by the **plan path** it points at first, and by feature name second — a conductor's record often abbreviates names in a way the breakdown does not.
+Match here by the **plan path** it points at first, and by feature name second — a orchestrator's record often abbreviates names in a way the breakdown does not.
 
 ## 4. Feature implementation plan (from `clean-architecture` skill)
 

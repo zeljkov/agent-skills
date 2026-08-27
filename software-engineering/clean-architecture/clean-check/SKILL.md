@@ -1,6 +1,6 @@
 ---
 name: clean-check
-description: Verify which features are genuinely implemented and register them by marking checkboxes across every Clean Architecture implementation document — features breakdown, development plan, master implementation document, and feature implementation plans. Marking a box is the only edit it ever makes, and it never unchecks. Use whenever a feature has just been implemented and the documents need to catch up, whenever the user asks to mark, check, tick, update progress, or reconcile a breakdown / development plan / implementation plan, and whenever an orchestrator skill (e.g. clean-start) hands over a registration brief after the implementation.
+description: Verify which features are genuinely implemented and register them by marking checkboxes across every Clean Architecture implementation document — features breakdown, development plan, master implementation document, and feature implementation plans. Marking a box is the only edit it ever makes, and it never unchecks. Use whenever a feature has just been implemented and the documents need to catch up, whenever the user asks to mark, check, tick, update progress, or reconcile a breakdown / development plan / implementation plan, and whenever an orchestrator skill (e.g. clean-start or clean-feature) reaches registration after an implementation.
 ---
 
 # Clean Check — Verify, then Register
@@ -20,7 +20,7 @@ Never uncheck. If the code contradicts a box that is already marked, leave it an
 
 ## clean-check skill execution mode
 
-Subagent-style: no questions mid-run, no negotiating. Anything that cannot be settled from the documents and the code — an unmatchable checkbox, a half-built slice, evidence against an existing tick — is left unedited and goes into the Step 5 report.
+Runs inline, in the invoking stream — which does not make it interactive: no questions mid-run, no negotiating. Anything that cannot be settled from the documents and the code — an unmatchable checkbox, a half-built slice, evidence against an existing tick — is left unedited and goes into the Step 5 report.
 
 ## Step 1 — assemble the inputs
 

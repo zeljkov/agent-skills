@@ -1,7 +1,7 @@
 ---
 name: clean-architecture
-description: Produce a Clean Architecture implementation plan as a markdown document — either a general plan for an entire or partial requirement (layer-by-layer, phased) or a feature plan tracing one feature as a vertical slice through every layer. Use whenever the user asks how to implement, structure, plan, design, or approach a requirement, feature, epic, user story, or system under Clean Architecture (or layered/onion/hexagonal architecture), even if they don't say the word "plan" — e.g. "break down this requirement". Also use whenever this skill is invoked as a planning subagent by a conductor skill (e.g. clean-start) that hands over a feature brief — a verbatim feature entry with priority, source documents, an alignment record, earlier feature plans, and a run mode.
-argument-hint: <requirement or feature description, e.g. "a booking system for a gym" or "cancel a booking with a refund" — or a conductor's feature brief>
+description: Produce a Clean Architecture implementation plan as a markdown document — either a general plan for an entire or partial requirement (layer-by-layer, phased) or a feature plan tracing one feature as a vertical slice through every layer. Use whenever the user asks how to implement, structure, plan, design, or approach a requirement, feature, epic, user story, or system under Clean Architecture (or layered/onion/hexagonal architecture), even if they don't say the word "plan" — e.g. "break down this requirement". Also use whenever this skill is invoked as a planning subagent by a orchestrator skill (e.g. clean-start) that hands over a feature brief — a verbatim feature entry with priority, source documents, an alignment record, earlier feature plans, and a run mode.
+argument-hint: <requirement or feature description, e.g. "a booking system for a gym" or "cancel a booking with a refund" — or a orchestrator's feature brief>
 ---
 
 # Clean Architecture Plan
@@ -15,21 +15,21 @@ Ground rules for every plan live in [clean-feature/references/principles.md](cle
 ## Step 0 — Determine the operating mode
 
 - **Interactive** — a user invoked this skill directly with a requirement or feature description. Converse normally: ask when genuinely ambiguous, confirm choices, deliver conversationally.
-- **Orchestrated** — a conductor (such as the clean-start skill) instantiated this skill as a subagent and passed a **feature brief** (described below). There is no user at the other end of this session — the conductor owns the conversation. Therefore: **never stop to ask a question mid-run.** Where interactive mode would ask, make the most defensible assumption, record it, and surface it in the return contract so the conductor can put it to the user. A subagent that blocks on a question it cannot deliver stalls the whole run; a subagent that guesses silently poisons every feature after it. Recording and returning is the only correct middle.
+- **Orchestrated** — a orchestrator (such as the clean-start skill) instantiated this skill as a subagent and passed a **feature brief** (described below). There is no user at the other end of this session — the orchestrator owns the conversation. Therefore: **never stop to ask a question mid-run.** Where interactive mode would ask, make the most defensible assumption, record it, and surface it in the return contract so the orchestrator can put it to the user. A subagent that blocks on a question it cannot deliver stalls the whole run; a subagent that guesses silently poisons every feature after it. Recording and returning is the only correct middle.
 
 Detect the mode by the input's shape: a feature brief (verbatim feature entry + document paths + mode setting) means orchestrated; free-form prose from a person means interactive. If a direct user hands you a brief-shaped input, treat it as interactive — you can still ask them things.
 
-## The conductor's feature brief (orchestrated mode)
+## The orchestrator's feature brief (orchestrated mode)
 
 The brief contains exactly these, and each one changes what you do:
 
 1. **The feature's entry from the features breakdown, verbatim** — name, description, dependencies. This is the scope. Do not widen it, and do not re-decide project-level questions inside it.
 2. **Its priority label from the development plan** — record it in the plan document (§1 of the feature template) so the plan is traceable to the development plan without opening it.
-3. **Paths of the two source documents and the feature's alignment record within them** — the breakdown, the development plan, and what the user agreed during the conductor's Align phase. The alignment record is **required reading and binding**: it is the agreed shape of the feature. Build the plan on its answers; never re-decide something it settles. Where the record is silent, that is where your recorded assumptions live.
+3. **Paths of the two source documents and the feature's alignment record within them** — the breakdown, the development plan, and what the user agreed during the orchestrator's Align phase. The alignment record is **required reading and binding**: it is the agreed shape of the feature. Build the plan on its answers; never re-decide something it settles. Where the record is silent, that is where your recorded assumptions live.
 4. **Paths of every feature implementation plan already produced in this run**, with the conventions they established. Read them — they are this run's architecture (see Step 2, context 3).
 5. **The run `mode`** (`plan-only` / `plan-and-implement`) — state in the plan document (§1) whether this plan is a document to be executed later or is about to be implemented immediately, because it changes how self-contained the plan must be: a `plan-only` plan is the feature's entire deliverable and must stand alone months later.
 
-If a brief arrives with pieces missing (no alignment record, no prior-plan paths on a non-first feature), do not guess around the gap — note it and return it as a blocker in the return contract. The conductor promised "nothing else, and nothing less"; hold it to that.
+If a brief arrives with pieces missing (no alignment record, no prior-plan paths on a non-first feature), do not guess around the gap — note it and return it as a blocker in the return contract. The orchestrator promised "nothing else, and nothing less"; hold it to that.
 
 ## Step 1 — Pick the starting point
 
@@ -40,7 +40,7 @@ Two starting points produce two different plan shapes:
 
 Decide by scope, not phrasing: if the input decomposes into several independent use cases, it's general; if it is one use case (one command or one query, possibly with a couple of variants), it's specific. In interactive mode, when genuinely ambiguous, ask the user which plan they want rather than guessing — the two documents look very different.
 
-In **orchestrated mode the starting point is always Specific** — the conductor iterates features one at a time. If the briefed feature turns out to decompose into several independent use cases, do not silently switch to a general plan and do not plan all of them as one bloated slice: plan the smallest coherent slice that honors the alignment record, and return the decomposition finding as an open question so the conductor can take it back to the breakdown.
+In **orchestrated mode the starting point is always Specific** — the orchestrator iterates features one at a time. If the briefed feature turns out to decompose into several independent use cases, do not silently switch to a general plan and do not plan all of them as one bloated slice: plan the smallest coherent slice that honors the alignment record, and return the decomposition finding as an open question so the orchestrator can take it back to the breakdown.
 
 ## Step 2 — Understand the context
 
@@ -52,7 +52,7 @@ Before writing anything, establish which of three contexts you are in — they a
 
 Then **extract the raw material** from the requirement: candidate entities and their invariants, use cases (verb + noun), external systems (payment, email, storage…), and actors. These become the skeleton of the plan. In orchestrated mode the alignment record overrides inference — where it names a boundary, a failure behavior, or a scope edge, that is the answer.
 
-**Contradiction discipline.** When the feature being planned genuinely needs something incompatible with an earlier plan — a port shaped differently, an entity split, a convention broken — never let the new plan quietly differ, and never work around the conflict with a parallel abstraction. Two plans describing incompatible architectures is the worst outcome this skill can produce, because everything downstream inherits the split. Plan the feature the way it should be, describe the conflict precisely (which earlier plan, which section, what must change there and why), and return it as a **contradiction** in the return contract. Resolving it — updating the earlier plan and whatever was built from it — is the conductor's decision, not yours.
+**Contradiction discipline.** When the feature being planned genuinely needs something incompatible with an earlier plan — a port shaped differently, an entity split, a convention broken — never let the new plan quietly differ, and never work around the conflict with a parallel abstraction. Two plans describing incompatible architectures is the worst outcome this skill can produce, because everything downstream inherits the split. Plan the feature the way it should be, describe the conflict precisely (which earlier plan, which section, what must change there and why), and return it as a **contradiction** in the return contract. Resolving it — updating the earlier plan and whatever was built from it — is the orchestrator's decision, not yours.
 
 ## Step 3 — Write the plan
 
@@ -60,7 +60,7 @@ Read the reference for the chosen starting point and follow its template section
 
 In orchestrated mode, additionally record in the document: the priority label and the run mode in §1 (Feature summary), and in §2 (Context) the earlier plans read, the conventions inherited from them, and — for the first feature — the conventions established.
 
-Save the document as `plans/clean-architecture-<kebab-case-topic>.md` in the project root (create `plans/` if needed), unless the user or the conductor's brief names a different location. Tell the user — or the conductor, via the return contract — where it is.
+Save the document as `plans/clean-architecture-<kebab-case-topic>.md` in the project root (create `plans/` if needed), unless the user or the orchestrator's brief names a different location. Tell the user — or the orchestrator, via the return contract — where it is.
 
 ## Step 4 — Self-check before delivering
 
@@ -83,7 +83,7 @@ Fix what the checklist catches, then deliver.
 
 **Interactive mode:** state where the plan file is and summarize its phases (general) or slice (specific) in a few sentences.
 
-**Orchestrated mode:** end the run by returning a structured result — this is the contract the conductor consumes, so keep the exact shape:
+**Orchestrated mode:** end the run by returning a structured result — this is the contract the orchestrator consumes, so keep the exact shape:
 
 ```markdown
 ## Plan result: <feature name>
@@ -99,4 +99,4 @@ Fix what the checklist catches, then deliver.
 - **Blockers:** <missing brief pieces or anything preventing a sound plan — "None" if none>
 ```
 
-Write "None" rather than omitting a line, so the conductor never has to wonder whether an empty category was empty or forgotten.
+Write "None" rather than omitting a line, so the orchestrator never has to wonder whether an empty category was empty or forgotten.
