@@ -1,6 +1,7 @@
-# Document map — where the checkboxes are, and what they mean
+# document-structure — checkboxes explanation
 
-Four document types can arrive in a run, in any combination. Each carries checkboxes at a different granularity, and each has items that deliberately carry **none** — adding a box to one of those is an edit, not a registration.
+Four document types can arrive in a run, in any combination. 
+Each carries checkboxes at a different granularity, and each has items that deliberately carry **none** — adding a box to one of those is an edit, not a registration.
 
 ## 1. Features breakdown (from `req-to-scope` skill)
 

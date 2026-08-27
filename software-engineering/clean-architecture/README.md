@@ -56,7 +56,7 @@ The ground rules live once, under `clean-feature/references/`, and bind plans an
 | `feature-plan.md` | Template and guidance for the single-feature vertical-slice plan — the document `clean-feature` executes, section by section. |
 | `plan-checklist.md` | The self-check both skills run before delivering: `clean-architecture` walks the finished plan against it; `clean-feature` audits the built code against its Dependency Rule and placement-of-logic sections. |
 
-`clean-check` carries two of its own instead, since they describe documents rather than code: `document-map.md` (where the checkboxes live in each of the four document types, how a feature is matched across them, and which items — area headings, out-of-scope entries, "Won't have" entries — deliberately carry no box) and `done-bar.md` (what evidence earns a tick, and why red and unknown both mean no tick).
+`clean-check` carries two of its own instead, since they describe documents rather than code: `document-structure.md` (where the checkboxes live in each of the four document types, how a feature is matched across them, and which items — area headings, out-of-scope entries, "Won't have" entries — deliberately carry no box) and `check-criteria.md` (what evidence earns a tick, and why red and unknown both mean no tick).
 
 ## Installation
 

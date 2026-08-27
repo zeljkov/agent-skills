@@ -24,7 +24,7 @@ Runs inline, in the invoking stream — which does not make it interactive: no q
 
 ## Step 1 — assemble the inputs
 
-1. **The documents.** Usually handed over with paths — use exactly those. Otherwis find them by conventional name (`*-scope-*.md`, `*-prioritization-*.md`, `clean-architecture-*.md`) and report what you resolved to. If a pattern matches more than one candidate, edit nothing and report it as a blocker.
+1. **The documents.** Usually handed over with paths — use exactly those. Otherwise find them by conventional name (`*-scope-*.md`, `*-prioritization-*.md`, `clean-architecture-*.md`) and report what you resolved to. If a pattern matches more than one candidate, edit nothing and report it as a blocker.
 2. **The codebase root.** If there is no codebase to check against, stop and report that as a blocker rather than registering on someone's say-so.
 3. **The scope** — which feature(s) this run is registering. Default to every feature the documents mention; an orchestrator's brief usually names one.
 
@@ -32,7 +32,7 @@ Runs inline, in the invoking stream — which does not make it interactive: no q
 
 Inventory **every** checkbox item in every document — file, line number, exact line text — then match each to a feature identity. The same feature under different headings in different documents is one fact.
 
-Read [references/document-map.md](references/document-map.md) before inventorying: the shape of each document type, where its checkboxes live, which items deliberately carry none, and how to match a feature across all four.
+Read [references/document-structure.md](references/document-structure.md) before inventorying: the shape of each document type, where its checkboxes live, which items deliberately carry none, and how to match a feature across all four.
 
 A near-miss is not a match — "Cancel a booking" vs "Cancel a booking with refund" are different work.
 
@@ -40,7 +40,7 @@ A near-miss is not a match — "Cancel a booking" vs "Cancel a booking with refu
 
 Registering a feature that isn't really finished is worse than leaving it unregistered: every downstream decision reads these boxes as fact, and a false tick is invisible until something breaks.
 
-The evidence bar, per layer and for the slice as a whole, is in [references/done-bar.md](references/done-bar.md). In short: the artifacts the plan names exist in the layers it puts them in, the slice is wired end to end, every outcome in the use case's result type is mapped and tested, and the project's verification is green.
+The evidence bar is in [references/check-criteria.md](references/check-criteria.md). Read it before ticking anything — file existence is not evidence of working.
 
 A feature-level box is binary. Partial is not a fraction of done — half a slice leaves the feature box unticked, with what's missing named in the report.
 
@@ -50,7 +50,6 @@ Match the **full line** when editing, not the feature name alone.
 
 - **Tick every instance of a fact, or none.** If a feature is finished, its box in the breakdown, the development plan, and the master implementation document all get ticked in the same run.
 - **Step-level items are ticked on their own evidence.** Inside a feature implementation plan, an implementation-order step or a named test is done when *that* artifact exists and passes — so a plan can end this run with some steps ticked while its feature stays unticked elsewhere.
-- **Already-checked stays checked.** Skip it.
 
 ## Step 5 — report
 
@@ -59,7 +58,7 @@ End with exactly this shape — nothing after it but, at most, a sentence pointi
 ```markdown
 ## Registration report: <feature name, or the run's scope>
 
-- **Documents updated:** <path — N boxes ticked; one line per document, "read, nothing to tick" when none>
+- **Documents updated:** <path — one line per document that was edited — "None" if none>
 - **Registered as finished:** <feature name — the evidence in one line — "None" if none>
 - **Verified not finished:** <feature name — what is missing — box left unticked — "None" if none>
 - **Step-level items ticked:** <plan path + step, one line each — "None" if none>
