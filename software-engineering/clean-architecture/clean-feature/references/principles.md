@@ -44,23 +44,11 @@ When control must flow outward (a use case needs the database, or must present a
 
 ## Testing — testability is mandatory, tests are not
 
-Clean Architecture requires that business rules **can** be tested without the UI, the database, or any other external element. It does not require that anyone write those tests. Martin's claim is about a property of the structure — "a system that is intrinsically testable" — not about a test suite. Keep the distinction: the Dependency Rule is non-negotiable, a test suite is a choice.
+Clean Architecture requires that business rules **can** be tested without the UI, the database, or any other external element — a property of the structure, not a test suite anyone owes. So tests are opt-in: the default for a plan or a slice is **no tests**, and an untested slice that obeys the Dependency Rule is a correct one. Only the user turns tests on — never the feature's importance, a risk you perceive, or a test framework sitting in the repository — and a missing test is never a gap, a risk, or a follow-up. Testability binds either way: ports injectable, entities free of I/O, handlers constructible with doubles.
 
-**Therefore tests are opt-in throughout this skill pack.** The default for a plan or a slice is **no tests**, and that default is not a compromise to apologize for — an untested slice that obeys the Dependency Rule is a correct Clean Architecture slice.
+When tests *are* requested: domain — plain unit tests, no mocks or infrastructure; application — unit tests with doubles for ports; adapters — narrow integration tests (repository against a real or containerized DB, endpoint mapping); end-to-end — a thin layer through the delivery mechanism for critical paths.
 
-- **Only the user turns tests on.** Plan and write tests when the user asks for them — at invocation, in the requirement, or in answer to a question. Never infer the request from the feature's importance, from a risk you perceive, or from the presence of a test framework in the repository.
-- **An existing suite is a reason to raise it, not to assume it.** If the codebase already tests slices like this one, say so and ask whether this slice should follow suit; in orchestrated runs, carry the run's setting and record the observation rather than acting on it.
-- **Testability still binds even with no tests.** Ports stay injectable, entities stay free of I/O, handlers stay constructible with doubles. A design that could not be tested is a defect whether or not tests exist.
-- **Never treat a missing test as unfinished work.** Do not list absent tests as gaps, deferred items, risks, or follow-ups when tests were not requested.
-
-When the user **does** ask for tests, this is the per-layer shape to plan for:
-
-- Domain: plain unit tests, zero mocks, zero infrastructure.
-- Application: unit tests with test doubles for ports.
-- Adapters: narrow integration tests (repository against a real or containerized DB; endpoint mapping tests).
-- End-to-end: a thin layer of tests through the delivery mechanism for the critical paths.
-
-Architecture tests and import linters are a separate question from testing. They enforce the Dependency Rule mechanically rather than verifying behavior, so a plan may propose one on its own merits even in a run with no tests — but it is a proposal for the user, not a requirement, and the same opt-in rule applies.
+Architecture tests and import linters enforce the Dependency Rule mechanically rather than verifying behavior, so a plan may propose one on its own merits even in a run with no tests — as a proposal for the user, opt-in like the rest.
 
 ## Anti-over-engineering caveat
 

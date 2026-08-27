@@ -52,7 +52,7 @@ Follow the plan's implementation order (§8) step by step — prerequisites firs
 - **Application** — the use case artifact and handler §5 specifies, orchestrating exactly the steps it lists, calling exactly the ports it names. Every outcome in the result type is produced by real code paths, not just the happy path. Input-shape validation lives here; business rules stay on the entity.
 - **Interface Adapters** — the delivery endpoint and outbound implementations §6 specifies: request/response DTOs, each error outcome mapped to its transport response, repository/gateway implementations of the ports. Adapters translate — no business logic.
 - **Wiring** — composition-root registration, so the slice runs end to end.
-- **Tests, only where §7 names them.** A plan whose §7 reads "None — tests not requested" is built without tests, and that is a finished slice, not a shortcut: Clean Architecture requires testability, not tests (see the testing section of [references/principles.md](references/principles.md)). Do not add a test the plan does not name, do not leave a TODO for one, and do not report missing tests as deferred work. Testability itself is still binding: ports stay injectable, entities stay free of I/O, the handler stays constructible with doubles.
+- **Tests, only where §7 names them.** Do not add a test the plan does not name, do not leave a TODO for one, do not report missing tests as deferred work. Testability itself still binds: ports stay injectable, entities stay free of I/O, the handler stays constructible with doubles.
 
 Discipline that applies at every step:
 

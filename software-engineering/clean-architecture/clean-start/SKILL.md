@@ -15,8 +15,7 @@ Work as the run's **orchestrator, not its craftsman**. Plans come from the clean
 Users can provide the necessary details during the invocation of this skill; otherwise, they will be asked to clarify the following:
 
 1. Alignment process activation - confirms whether you will interview the user about each feature until a shared understanding is reached
-2. Implement process activation - confirms whether this skill will produce only a feature implementation plan or proceed to actual implementation
-3. Tests activation - confirms whether the run's plans and slices include tests, which are off unless asked for 
+2. Implement process activation - confirms whether this skill will produce only a feature implementation plan or proceed to actual implementation 
 
 The requirement arrives as two documents. Read both in full before anything else happens:
 
@@ -49,20 +48,18 @@ There is deliberately no project-wide architecture stage. Each feature's plan de
 
 ## Session settings
 
-Four settings govern the whole run, and none of them is ever assumed. Each must be either **answered at invocation of this skill** or **asked**.
+Four settings govern the whole run. Three of them are never assumed: each must be either **answered at invocation of this skill** or **asked**. The fourth, `tests`, is never asked — it is `no` unless the user says otherwise on their own.
 
 | Setting | Values | Meaning |
 | --- | --- | --- |
 | `pacing` | `per-feature` / `end-only` | whether each feature opens with its Align gate — confirmed before anything is planned — and closes with the user's go-ahead, or the run proceeds uninterrupted to one total review at the end |
 | `understanding-review` | `yes` / `no` | whether, after the master document, the user is walked through the features one by one to confirm shared understanding; asked at Step 3 if still open |
 | `mode` | `plan-only` / `plan-and-implement` | whether each feature stops at its implementation plan, or continues into clean-feature and produces the implementation |
-| `tests` | `no` / `yes` | whether plans and slices in this run include tests. Clean Architecture requires testability, not tests, so this defaults to `no` — see the testing section of `clean-feature/references/principles.md`. On `no`, every plan's §7 reads "None — tests not requested", no slice is built with tests, and a missing test is never reported as a gap, a risk, or deferred work. |
+| `tests` | `no` / `yes` | whether plans and slices in this run include tests. **Never ask this one:** the run is `no` unless the user raises tests themselves, at invocation or after. On `no`, every plan's §7 reads "None — tests not requested", no slice is built with tests, and a missing test is never reported as a gap, a risk, or deferred work. |
 
-**Whatever the invocation did not settle, ask.** — name a recommended default with each question (`per-feature`, `plan-and-implement`, `no` for `tests`, and `yes` for `understanding-review` on a first run) — but never act on a default that went unanswered. **Do not start the first feature until `pacing`, `mode`, and `tests` are settled**; `understanding-review` may wait until Step 3, where it is asked if still open.
+**Whatever the invocation did not settle, ask** — except `tests`. Name a recommended default with each question (`per-feature`, `plan-and-implement`, and `yes` for `understanding-review` on a first run), but never act on a default that went unanswered. **Do not start the first feature until `pacing` and `mode` are settled**; `understanding-review` may wait until Step 3, where it is asked if still open.
 
-`tests` is the one setting with a standing answer: ask it once, and if the user gives no answer either way, the run proceeds with `no`. It is the only default that may be acted on unanswered, because writing tests nobody asked for is the costlier mistake.
-
-**Print every setting as a question-and-answer pair** — the ones you asked, and the ones the user answered when calling the skill. For the latter, print the question anyway, then their answer, marked *answered at invocation*.
+**Print every setting as a question-and-answer pair** — the ones you asked, and the ones the user answered when calling the skill. For the latter, print the question anyway, then their answer, marked *answered at invocation*. `tests` has no question: print it as a stated fact, `no` unless the user asked for tests.
 
 The user may change any setting mid-run ("stop bugging me", "actually implement the rest"). Honor the change from the next feature onward and log it like any other answer. Switching from `plan-only` to `plan-and-implement` partway does not retroactively build the earlier features — say so, and offer to run them through clean-feature afterwards.
 

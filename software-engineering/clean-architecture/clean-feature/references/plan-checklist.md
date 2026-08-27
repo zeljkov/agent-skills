@@ -13,9 +13,10 @@ Walk the finished plan against every line before delivering. Fix, don't footnote
 - [ ] Validation of input *shape* is in the application layer; validation of business *rules* is in the domain.
 
 ## Testing policy
-- [ ] Tests appear in the plan only because the user asked for them; a run without that request has a tests section reading "None — tests not requested" and no test steps anywhere else.
-- [ ] Nothing in the plan treats the absence of tests as a gap, a risk, a deferred item, or a follow-up.
-- [ ] Testability is intact regardless: ports injectable, entities free of I/O, handlers constructible with doubles.
+- [ ] Tests appear only because the user asked — never inferred from a perceived risk or a test framework in the repo.
+- [ ] Without that request the tests section reads "None — tests not requested", and no test steps appear elsewhere.
+- [ ] No section treats absent tests as a gap, risk, deferred item, or follow-up; a plan without them is complete.
+- [ ] Testability holds regardless: ports injectable, entities free of I/O, handlers constructible with doubles.
 
 ## Plan quality
 - [ ] The document follows the template for its starting point (general or feature) with no silently dropped sections.

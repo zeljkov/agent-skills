@@ -27,8 +27,8 @@ The brief contains exactly these, and each one changes what you do:
 2. **Its priority label from the development plan** — record it in the plan document (§1 of the feature template) so the plan is traceable to the development plan without opening it.
 3. **Paths of the two source documents and the feature's alignment record within them** — the breakdown, the development plan, and what the user agreed during the orchestrator's Align phase. The alignment record is **required reading and binding**: it is the agreed shape of the feature. Build the plan on its answers; never re-decide something it settles. Where the record is silent, that is where your recorded assumptions live.
 4. **Paths of every feature implementation plan already produced in this run**, with the conventions they established. Read them — they are this run's architecture (see Step 2, context 3).
-5. **The run's `tests` setting** (`no` / `yes`) — whether the user asked for tests in this run. Absent from the brief means `no`. It decides §7 of the plan and nothing else: on `no`, §7 reads "None — tests not requested" and no other section mentions tests, deferred or otherwise.
-6. **The run `mode`** (`plan-only` / `plan-and-implement`) — state in the plan document (§1) whether this plan is a document to be executed later or is about to be implemented immediately, because it changes how self-contained the plan must be: a `plan-only` plan is the feature's entire deliverable and must stand alone months later.
+5. **The run `mode`** (`plan-only` / `plan-and-implement`) — state in the plan document (§1) whether this plan is a document to be executed later or is about to be implemented immediately, because it changes how self-contained the plan must be: a `plan-only` plan is the feature's entire deliverable and must stand alone months later.
+6. **The run's `tests` setting** (`no` / `yes`) — whether the user asked for tests in this run. Absent from the brief means `no`. It decides §7 of the plan and nothing else: on `no`, §7 reads "None — tests not requested" and no other section mentions tests, deferred or otherwise.
 
 If a brief arrives with pieces missing (no alignment record, no prior-plan paths on a non-first feature), do not guess around the gap — note it and return it as a blocker in the return contract. The orchestrator promised "nothing else, and nothing less"; hold it to that.
 
@@ -59,7 +59,7 @@ Then **extract the raw material** from the requirement: candidate entities and t
 
 Read the reference for the chosen starting point and follow its template section by section. Work part by part, inside-out — Domain first, then Application, then adapters, then frameworks — because each outer layer can only be planned once the interfaces the inner layer owns are known.
 
-**Tests go in the plan only if the user asked for them.** Clean Architecture mandates testability, not tests, and this skill follows it exactly — see the testing section of [clean-feature/references/principles.md](clean-feature/references/principles.md). In interactive mode, plan no tests unless the requirement or the conversation asked for them; if the existing codebase tests slices like this one, say so and let the user decide rather than deciding for them. In orchestrated mode, the brief's `tests` setting decides, and its absence means no. Either way the tests section then reads "None — tests not requested" and nothing anywhere else in the document calls that a gap, a risk, or a follow-up.
+**Tests are planned only if requested** — the testing section of [clean-feature/references/principles.md](clean-feature/references/principles.md) governs; in orchestrated mode the brief's `tests` setting is the answer.
 
 In orchestrated mode, additionally record in the document: the priority label and the run mode in §1 (Feature summary), and in §2 (Context) the earlier plans read, the conventions inherited from them, and — for the first feature — the conventions established.
 
@@ -73,7 +73,7 @@ Walk the finished plan against the checklist in [clean-feature/references/plan-c
 - Business rules placed in a controller, endpoint, or repository instead of the Domain or Application layer.
 - Domain entities crossing a boundary where a DTO belongs.
 - Abstraction for its own sake — a port or layer with exactly one conceivable implementation and no boundary to protect. Clean Architecture's own literature warns against ceremonial compliance; every interface in the plan must earn its place.
-- Tests nobody asked for. Clean Architecture requires testability, not tests, so the plan carries tests only when the user requested them — see the testing section of principles.md — and never records their absence as a gap.
+- Plan carries tests only when the user requested them — see the testing section of principles.md.
 
 In orchestrated mode, add three checks:
 
