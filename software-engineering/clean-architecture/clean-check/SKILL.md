@@ -40,7 +40,7 @@ A near-miss is not a match — "Cancel a booking" vs "Cancel a booking with refu
 
 Registering a feature that isn't really finished is worse than leaving it unregistered: every downstream decision reads these boxes as fact, and a false tick is invisible until something breaks.
 
-The evidence bar is in [references/check-criteria.md](references/check-criteria.md). Read it before ticking anything — file existence is not evidence of working.
+The criteria are in [references/check-criteria.md](references/check-criteria.md) — read them before ticking anything. File existence is not evidence of working.
 
 A feature-level box is binary. Partial is not a fraction of done — half a slice leaves the feature box unticked, with what's missing named in the report.
 
