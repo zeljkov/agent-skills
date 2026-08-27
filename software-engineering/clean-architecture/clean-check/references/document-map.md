@@ -2,7 +2,7 @@
 
 Four document types can arrive in a run, in any combination. Each carries checkboxes at a different granularity, and each has items that deliberately carry **none** — adding a box to one of those is an edit, not a registration.
 
-## 1. Features breakdown (from `req-to-scope`)
+## 1. Features breakdown (from `req-to-scope` skill)
 
 Named `<short-name>-scope-<YYYYMMDD>.md`. The canonical source of feature **names** — every other document copies them from here.
 
@@ -18,7 +18,7 @@ Named `<short-name>-scope-<YYYYMMDD>.md`. The canonical source of feature **name
 - **No checkbox, ever:** area headings, the `## Assumptions` bullets, the `## Prioritization` notes, and everything under `## Out of scope` — those are scope fences, not work.
 - The trailing `*(Depends on: …)*` and `*(Priority: …)*` italics are part of the line: leave them untouched when flipping the box.
 
-## 2. Development plan (from `scope-to-priority`)
+## 2. Development plan (from `scope-to-priority` skill)
 
 Named `<short-name>-prioritization-<YYYYMMDD>.md`. Contains the same features as the breakdown, regrouped by priority. Names and descriptions are copied **verbatim**, which makes matching between these two exact rather than fuzzy.
 
@@ -33,13 +33,13 @@ Named `<short-name>-prioritization-<YYYYMMDD>.md`. Contains the same features as
 - The grouping depends on the method used: MoSCoW (`### Must have` / `Should have` / `Could have`), P-tiers (`### P0` …), or a single numbered list for ranked order — `- [ ] **1. <Feature name>** — …`, where the number is part of the line, not a separate item.
 - **No checkbox, ever:** `### Won't have (this time)` entries and any `## Out of scope` section — deliberately excluded work. RICE and value-vs-effort layouts may present features in a table; a table row is not a checklist item and gets no box added to it.
 
-## 3. Master implementation document (from `clean-start`)
+## 3. Master implementation document (from `clean-start` skill)
 
 The conductor's run record: the features in build order with pointers to each one's implementation plan, plus the run's phases. Its exact shape belongs to clean-start and may vary between runs, so treat it **structurally rather than by template**: any `- [ ]` line that names a feature is the same fact as that feature's box in the breakdown and the development plan, and any `- [ ]` line naming a run phase or step is its own fact, verified on its own evidence.
 
 Match here by the **plan path** it points at first, and by feature name second — a conductor's record often abbreviates names in a way the breakdown does not.
 
-## 4. Feature implementation plan (from `clean-architecture`)
+## 4. Feature implementation plan (from `clean-architecture` skill)
 
 Named `plans/clean-architecture-<kebab-case-topic>.md`. One vertical slice, traced through the layers. Its sections are numbered: §1 feature summary, §2 context, §4 domain, §5 application, §6 interface adapters, §7 tests, §8 implementation order.
 

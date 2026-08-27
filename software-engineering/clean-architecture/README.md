@@ -1,4 +1,4 @@
-# Clean Architecture Agent Skills for Claude Code
+# Clean Architecture Agent Skills Pack
 
 A skill pack that carries a requirement all the way to working code under Clean Architecture — the four layers, the Dependency Rule, boundary crossing through inner-layer-owned ports, DTOs across boundaries — with a written plan behind every slice and tests alongside every step.
 

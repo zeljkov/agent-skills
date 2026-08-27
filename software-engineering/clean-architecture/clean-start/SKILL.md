@@ -1,7 +1,6 @@
 ---
-name: clean-start
-description: Plan or implement a provided requirement as the starting point (or a major extension) of a Clean Architecture project, iterating features based on priorities and producing a feature implementation plans and, optionally, the working implementations, tied together by a master implementation document. Delegates planning to clean-architecture, building to clean-feature, and verification to clean-check. Use this whenever the user has a requirement with a breakdown and priorities and wants it built out, planned, or turned into features implementation plans — including when they just say "implement plan", "start building", or "plan these features".
-argument-hint: <requirement: features breakdown and development plan>
+name: clean-check
+description: Verifying features which are generally implemented and registers them by marking checkboxes across every Clean Architecture implementation document — features breakdown, development plan, master implementation document, and feature implementation plans. Marking a box is the only edit it ever makes — no rewording, no reordering, no status notes, no unchecking. Use whenever a feature has just been implemented and the documents need to catch up, whenever the user asks to mark, check off, tick, update progress on, or reconcile a breakdown / development plan / implementation plan against the code, and whenever a conductor skill (e.g. clean-start) hands over a registration brief after a build. Use it even when the user only says "update the working docs" — it is the only skill allowed to change those documents.
 ---
 
 # Clean Start — Requirement → (Agreed) Plan → (Working Code)
@@ -77,7 +76,7 @@ Traverse the provided features in the **development plan's order**, and within a
 
 Plan or build feature-by-feature, running these phases in order:
 
-### Phase 1 — Align on the feature (`per-feature` pacing only)
+### Phase 1 — align on the feature (`per-feature` pacing only)
 
 Align runs in a **grilling** subagent: it interviews the user, writes the outcome into the source documents, and returns the feature's agreed shape together with a record of what it wrote.
 
@@ -93,7 +92,7 @@ Everything settled here is an input to Phase 2: carry the answers into the subag
 
 If the user pushes back on something, do not simply comply — surface the trade-off they may not see, let them decide, and record the decision with its reason so Phase 2 receives it. Silence, partial answers, and unresolved corrections do not open the gate; if the user is unavailable, stop and wait rather than guess.
 
-### Phase 2 — Plan the feature (clean-architecture subagent)
+### Phase 2 — plan the feature (clean-architecture subagent)
 
 Instantiate a subagent that runs the **clean-architecture** skill on this one feature, using its **single-feature / use-case** starting point rather than a whole-scope one.
 
@@ -125,7 +124,7 @@ It builds in the plan's order, from the inside out: Domain entities with their i
 
 It returns what was built, where, and whether the build and tests are green. **Do not move on while red.** If implementation reveals the plan was wrong — a library cannot do what it assumed, an invariant does not hold, a port is missing — stop, return to Phase 2 to fix the plan, then rebuild. Never let the code diverge from its plan; every document this skill produces is derived from those plans.
 
-### Phase 4 — Register the step (clean-check subagent)
+### Phase 4 — register the step (clean-check subagent)
 
 Instantiate a subagent that runs the **clean-check** skill to close out the step: verify what was produced against the feature's plan and the Dependency Rule, confirm that the feature's stated verification actually holds, and then **register the feature back into the two source documents**.
 
@@ -144,7 +143,7 @@ In `plan-only` mode the tail reads `— planned 2026-08-22` and the box stays em
 
 If clean-check fails the feature — a Dependency Rule violation, a red test, a plan that contradicts an earlier one — do not register it. Fix it (back through Phase 2 if the plan is wrong, Phase 3 if the code is), then re-check. Registration asserts, in both source documents, that the step was verified — so never register an unverified feature.
 
-### Phase 5 — Checkpoint
+### Phase 5 — checkpoint
 
 Print the feature's report:
 
@@ -171,7 +170,7 @@ Two things interrupt the run regardless of pacing: a contradiction between featu
 
 **Parallelism.** features that depend on nothing in flight may run through Phases 2, 3, and 4 in parallel subagents — but only in `end-only` pacing (`per-feature` is serial by definition), and never before the first feature has completed, since the first plan is what the others inherit their conventions from. Never parallelize across a dependency edge.
 
-## Step 2 — The master implementation document
+## Step 2 — the master implementation document
 
 When the Traversing is done, write `<work-name>-implementation-<YYYYMMDD>.md` next to the source documents. It is deliberately simple: an index, not another plan. Its job is that six months from now, someone can start from one file and reach everything else.
 
