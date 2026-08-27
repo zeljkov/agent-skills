@@ -27,7 +27,8 @@ The brief contains exactly these, and each one changes what you do:
 2. **Its priority label from the development plan** — record it in the plan document (§1 of the feature template) so the plan is traceable to the development plan without opening it.
 3. **Paths of the two source documents and the feature's alignment record within them** — the breakdown, the development plan, and what the user agreed during the orchestrator's Align phase. The alignment record is **required reading and binding**: it is the agreed shape of the feature. Build the plan on its answers; never re-decide something it settles. Where the record is silent, that is where your recorded assumptions live.
 4. **Paths of every feature implementation plan already produced in this run**, with the conventions they established. Read them — they are this run's architecture (see Step 2, context 3).
-5. **The run `mode`** (`plan-only` / `plan-and-implement`) — state in the plan document (§1) whether this plan is a document to be executed later or is about to be implemented immediately, because it changes how self-contained the plan must be: a `plan-only` plan is the feature's entire deliverable and must stand alone months later.
+5. **The run's `tests` setting** (`no` / `yes`) — whether the user asked for tests in this run. Absent from the brief means `no`. It decides §7 of the plan and nothing else: on `no`, §7 reads "None — tests not requested" and no other section mentions tests, deferred or otherwise.
+6. **The run `mode`** (`plan-only` / `plan-and-implement`) — state in the plan document (§1) whether this plan is a document to be executed later or is about to be implemented immediately, because it changes how self-contained the plan must be: a `plan-only` plan is the feature's entire deliverable and must stand alone months later.
 
 If a brief arrives with pieces missing (no alignment record, no prior-plan paths on a non-first feature), do not guess around the gap — note it and return it as a blocker in the return contract. The orchestrator promised "nothing else, and nothing less"; hold it to that.
 
@@ -36,7 +37,7 @@ If a brief arrives with pieces missing (no alignment record, no prior-plan paths
 Two starting points produce two different plan shapes:
 
 - **General** — the input is an entire or partial requirement: a product description, an epic, a module, a set of capabilities ("a gym booking system", "the invoicing part of our ERP"). The plan is organized **layer by layer**: what the Domain contains, what the Application orchestrates, which adapters and frameworks sit outside, and in what phases to build it. Template and guidance: [clean-feature/references/general-plan.md](clean-feature/references/general-plan.md).
-- **Specific** — the input is a single feature or use case ("cancel a booking with a refund", "export monthly report as PDF"). The plan is a **vertical slice**: the one feature traced through every layer from entity to endpoint, with the artifacts, boundary crossings, and tests it needs. Template and guidance: [clean-feature/references/feature-plan.md](clean-feature/references/feature-plan.md).
+- **Specific** — the input is a single feature or use case ("cancel a booking with a refund", "export monthly report as PDF"). The plan is a **vertical slice**: the one feature traced through every layer from entity to endpoint, with the artifacts and boundary crossings it needs — plus its tests, if the user asked for tests. Template and guidance: [clean-feature/references/feature-plan.md](clean-feature/references/feature-plan.md).
 
 Decide by scope, not phrasing: if the input decomposes into several independent use cases, it's general; if it is one use case (one command or one query, possibly with a couple of variants), it's specific. In interactive mode, when genuinely ambiguous, ask the user which plan they want rather than guessing — the two documents look very different.
 
@@ -48,7 +49,7 @@ Before writing anything, establish which of three contexts you are in — they a
 
 1. **Existing codebase** — explore it first: find the layer folders, naming conventions, error-handling style, and how boundaries are currently crossed. The plan must extend the project's existing dialect of Clean Architecture, not impose a new one. Note the conventions you found in the plan's "Context" section.
 2. **Greenfield** — the target language/stack matters only if it changes the plan's shape. In interactive mode, ask (or infer from the conversation); in orchestrated mode, infer from the brief and the source documents, record the inference, and return it as an assumption. Keep the plan language-agnostic where possible; name concrete frameworks only in the Frameworks & Drivers layer, where they belong.
-3. **Prior plans in this run** (orchestrated mode) — no code may exist yet, but the earlier feature implementation plans handed over in the brief have already fixed the stack, the layer layout, the naming, the ports, and the entities. **Those plans are this run's codebase.** Read every one before planning; reuse the ports and entities they define instead of inventing parallel ones; name in your plan's "Context" section which earlier plan you used as the reference example. The first feature through the loop has no priors — its plan *establishes* the conventions, so state them explicitly (they will be quoted in every later brief), and if the stack supports an architecture test or import linter, include introducing it in the implementation order, so the Dependency Rule is enforced mechanically for every feature after this one.
+3. **Prior plans in this run** (orchestrated mode) — no code may exist yet, but the earlier feature implementation plans handed over in the brief have already fixed the stack, the layer layout, the naming, the ports, and the entities. **Those plans are this run's codebase.** Read every one before planning; reuse the ports and entities they define instead of inventing parallel ones; name in your plan's "Context" section which earlier plan you used as the reference example. The first feature through the loop has no priors — its plan *establishes* the conventions, so state them explicitly (they will be quoted in every later brief), and if the stack supports an architecture test or import linter, offer introducing it in the implementation order, so the Dependency Rule is enforced mechanically for every feature after this one — offer, not impose: it is the user's call, like tests.
 
 Then **extract the raw material** from the requirement: candidate entities and their invariants, use cases (verb + noun), external systems (payment, email, storage…), and actors. These become the skeleton of the plan. In orchestrated mode the alignment record overrides inference — where it names a boundary, a failure behavior, or a scope edge, that is the answer.
 
@@ -57,6 +58,8 @@ Then **extract the raw material** from the requirement: candidate entities and t
 ## Step 3 — Write the plan
 
 Read the reference for the chosen starting point and follow its template section by section. Work part by part, inside-out — Domain first, then Application, then adapters, then frameworks — because each outer layer can only be planned once the interfaces the inner layer owns are known.
+
+**Tests go in the plan only if the user asked for them.** Clean Architecture mandates testability, not tests, and this skill follows it exactly — see the testing section of [clean-feature/references/principles.md](clean-feature/references/principles.md). In interactive mode, plan no tests unless the requirement or the conversation asked for them; if the existing codebase tests slices like this one, say so and let the user decide rather than deciding for them. In orchestrated mode, the brief's `tests` setting decides, and its absence means no. Either way the tests section then reads "None — tests not requested" and nothing anywhere else in the document calls that a gap, a risk, or a follow-up.
 
 In orchestrated mode, additionally record in the document: the priority label and the run mode in §1 (Feature summary), and in §2 (Context) the earlier plans read, the conventions inherited from them, and — for the first feature — the conventions established.
 
@@ -69,7 +72,8 @@ Walk the finished plan against the checklist in [clean-feature/references/plan-c
 - A dependency arrow pointing outward (an entity that "uses the repository", a use case importing a framework type).
 - Business rules placed in a controller, endpoint, or repository instead of the Domain or Application layer.
 - Domain entities crossing a boundary where a DTO belongs.
-- Abstraction for its own sake — a port or layer with exactly one conceivable implementation and no testing benefit. Clean Architecture's own literature warns against ceremonial compliance; every interface in the plan must earn its place.
+- Abstraction for its own sake — a port or layer with exactly one conceivable implementation and no boundary to protect. Clean Architecture's own literature warns against ceremonial compliance; every interface in the plan must earn its place.
+- Tests nobody asked for. Clean Architecture requires testability, not tests, so the plan carries tests only when the user requested them — see the testing section of principles.md — and never records their absence as a gap.
 
 In orchestrated mode, add three checks:
 
@@ -91,6 +95,7 @@ Fix what the checklist catches, then deliver.
 - **Plan document:** <path>
 - **Starting point:** specific (vertical slice)
 - **Mode noted in plan:** plan-only | plan-and-implement
+- **Tests planned:** yes (§7 cases named) | no (not requested)
 - **Conventions:** inherited from <earlier plan(s)> | established by this plan: <stack, layer layout, naming, in one line each>
 - **Decisions made:** <what the plan decided that the brief and alignment record didn't dictate>
 - **Assumptions recorded:** <each assumption and where the plan depends on it — "None" if none>

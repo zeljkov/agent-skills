@@ -49,7 +49,7 @@ A feature-level box is binary. Partial is not a fraction of done — half a slic
 Match the **full line** when editing, not the feature name alone.
 
 - **Tick every instance of a fact, or none.** If a feature is finished, its box in the breakdown, the development plan, and the master implementation document all get ticked in the same run.
-- **Step-level items are ticked on their own evidence.** Inside a feature implementation plan, an implementation-order step or a named test is done when *that* artifact exists and passes — so a plan can end this run with some steps ticked while its feature stays unticked elsewhere.
+- **Step-level items are ticked on their own evidence.** Inside a feature implementation plan, an implementation-order step or a named test is done when *that* artifact exists and passes — so a plan can end this run with some steps ticked while its feature stays unticked elsewhere. A plan whose §7 reads "None — tests not requested" has no test items to tick and is not short of anything.
 
 ## Step 5 — report
 

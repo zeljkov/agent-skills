@@ -42,14 +42,26 @@ When control must flow outward (a use case needs the database, or must present a
 - **ISP** keeps ports small and per-consumer — a use case should depend on the two methods it calls, not a 30-method repository.
 - **DIP** is the boundary-crossing mechanism itself (above).
 
-## Testing consequences (plan for them)
+## Testing — testability is mandatory, tests are not
+
+Clean Architecture requires that business rules **can** be tested without the UI, the database, or any other external element. It does not require that anyone write those tests. Martin's claim is about a property of the structure — "a system that is intrinsically testable" — not about a test suite. Keep the distinction: the Dependency Rule is non-negotiable, a test suite is a choice.
+
+**Therefore tests are opt-in throughout this skill pack.** The default for a plan or a slice is **no tests**, and that default is not a compromise to apologize for — an untested slice that obeys the Dependency Rule is a correct Clean Architecture slice.
+
+- **Only the user turns tests on.** Plan and write tests when the user asks for them — at invocation, in the requirement, or in answer to a question. Never infer the request from the feature's importance, from a risk you perceive, or from the presence of a test framework in the repository.
+- **An existing suite is a reason to raise it, not to assume it.** If the codebase already tests slices like this one, say so and ask whether this slice should follow suit; in orchestrated runs, carry the run's setting and record the observation rather than acting on it.
+- **Testability still binds even with no tests.** Ports stay injectable, entities stay free of I/O, handlers stay constructible with doubles. A design that could not be tested is a defect whether or not tests exist.
+- **Never treat a missing test as unfinished work.** Do not list absent tests as gaps, deferred items, risks, or follow-ups when tests were not requested.
+
+When the user **does** ask for tests, this is the per-layer shape to plan for:
 
 - Domain: plain unit tests, zero mocks, zero infrastructure.
 - Application: unit tests with test doubles for ports.
 - Adapters: narrow integration tests (repository against a real or containerized DB; endpoint mapping tests).
 - End-to-end: a thin layer of tests through the delivery mechanism for the critical paths.
-- If layer boundaries are checkable mechanically in the target stack (architecture tests, import linters), the plan should say so and include one.
+
+Architecture tests and import linters are a separate question from testing. They enforce the Dependency Rule mechanically rather than verifying behavior, so a plan may propose one on its own merits even in a run with no tests — but it is a proposal for the user, not a requirement, and the same opt-in rule applies.
 
 ## Anti-over-engineering caveat
 
-Clean Architecture is a means to independence and testability, not a ceremony. A plan should *not* introduce a port, mapper, or layer whose only effect is indirection: if there is exactly one conceivable implementation, no boundary to protect, and no test that gets simpler, leave it out and say why. Prefer the smallest structure that keeps the Dependency Rule intact.
+Clean Architecture is a means to independence and testability, not a ceremony. A plan should *not* introduce a port, mapper, or layer whose only effect is indirection: if there is exactly one conceivable implementation and no boundary to protect, leave it out and say why. Prefer the smallest structure that keeps the Dependency Rule intact.

@@ -47,7 +47,9 @@ Every arrow must respect the Dependency Rule; ports sit on the boundary lines.
   mapping to/from domain types).
 
 ## 7. Tests
-Per layer, concrete test cases by name:
+Only if the user asked for tests. If they did not, this section reads exactly
+"None — tests not requested" and nothing else: not a gap, not a follow-up.
+When they did, concrete test cases by name, per layer:
 - Domain: invariant tests (e.g. `cancel_rejects_within_24h_of_start`).
 - Application: handler tests with doubles — one per outcome in §5's result type.
 - Adapters: integration test(s) for new outbound adapters; endpoint mapping test.
@@ -55,9 +57,10 @@ Per layer, concrete test cases by name:
 
 ## 8. Implementation order
 Numbered steps, inside-out, each independently verifiable — prerequisites from §2
-first, then Domain, Application, adapters, wiring, tests alongside each step
-(or test-first if the project works that way). Finish with the project's
-verification command(s) (build, test suite, architecture tests).
+first, then Domain, Application, adapters, wiring. If §7 names tests, they ride
+alongside the step they cover (or lead it, if the project works test-first).
+Finish with the project's verification command(s) — build always; the test suite
+only if §7 named tests; architecture tests only if the plan introduces them.
 ```
 
 ## Guidance
@@ -65,5 +68,6 @@ verification command(s) (build, test suite, architecture tests).
 - **One slice, one use case.** If the "feature" decomposes into several use cases ("manage bookings"), stop and switch to the general plan — or ask the user to pick one slice.
 - **Classify first**: command (state change — has invariants, events, validation) or query (read — usually no domain change, projects straight to a response DTO, must not return entities).
 - **Reuse before invention.** In an existing codebase the slice should look like its neighboring slices: same naming pattern, same folders, same error style. Copy the project's dialect, and say in §2 which existing slice you used as the reference example.
-- **Every error outcome named in §5 must appear twice more**: mapped in §6 (transport response) and tested in §7. This three-point agreement is the most common gap in slice plans.
-- **New ports need justification.** A new port is warranted by a genuine boundary (external system, swap-ability, test isolation) — not by symmetry with other slices. If an existing port already offers the needed method, extend or reuse it.
+- **Every error outcome named in §5 must appear again in §6**, mapped to a transport response — an outcome the delivery adapter cannot express is the most common gap in slice plans. Where §7 names tests, each outcome appears a third time, as a test.
+- **New ports need justification.** A new port is warranted by a genuine boundary (external system, swap-ability, keeping the use case constructible without infrastructure) — not by symmetry with other slices. If an existing port already offers the needed method, extend or reuse it.
+- **Tests are opt-in** (see principles.md). Plan them only when the user asked; otherwise §7 says so in one line and no section treats their absence as unfinished work.

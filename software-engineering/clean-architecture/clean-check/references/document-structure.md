@@ -47,7 +47,7 @@ Named `plans/clean-architecture-<kebab-case-topic>.md`. One vertical slice, trac
 Checkboxes here come at two granularities, and confusing them is the easiest way to mis-register a run:
 
 - **§1 is feature-level.** The summary quotes the feature's breakdown entry verbatim — including its box, when it has one. That box is the *same fact* as the breakdown's and the development plan's, and is ticked with them or not at all. The verbatim quote is also how a plan is matched back to the feature it implements.
-- **§7 and §8 are step-level.** Named tests and ordered build steps are each their own fact, ticked on their own evidence. Every §8 step being ticked is evidence toward the feature, not the same claim as the feature — a plan whose steps are all ticked still needs the full done bar met before §1 and the breakdown follow.
+- **§7 and §8 are step-level.** Named tests and ordered build steps are each their own fact, ticked on their own evidence. §7 may legitimately be a single "None — tests not requested" line carrying no box at all — that is a complete section, not a gap. Every §8 step being ticked is evidence toward the feature, not the same claim as the feature — a plan whose steps are all ticked still needs the full done bar met before §1 and the breakdown follow.
 
 ## Matching a feature across documents
 
