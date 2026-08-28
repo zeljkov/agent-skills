@@ -1,21 +1,19 @@
 ---
 name: clean-architecture
-description: Produce a Clean Architecture implementation plan as a markdown document — either a general plan for an entire or partial requirement (layer-by-layer, phased) or a feature plan tracing one feature as a vertical slice through every layer. Use whenever the user asks how to implement, structure, plan, design, or approach a requirement, feature, epic, user story, or system under Clean Architecture (or layered/onion/hexagonal architecture), even if they don't say the word "plan" — e.g. "break down this requirement". Also use whenever this skill is invoked as a planning subagent by a orchestrator skill (e.g. clean-start) that hands over a feature brief — a verbatim feature entry with priority, source documents, an alignment record, earlier feature plans, and a run mode.
-argument-hint: <requirement or feature description, e.g. "a booking system for a gym" or "cancel a booking with a refund" — or a orchestrator's feature brief>
+description: Produce a Clean Architecture implementation plan as a markdown document — either a general plan for an entire or partial requirement (layer-by-layer, phased) or a feature plan tracing one feature as a vertical slice through every layer. Use whenever the user asks how to implement, structure, plan, design, or approach a requirement, feature, epic, user story, or system under Clean Architecture (or layered/onion/hexagonal architecture), even if they don't say the word "plan" — e.g. "break down requirement". Also use whenever clean-architecture is invoked as a planning subagent by an orchestrator skill (e.g. clean-start) that hands over a feature brief.
+argument-hint: <requirement or feature description, e.g. "a booking system" or "cancel a booking with a refund" — or an orchestrator's feature brief>
 ---
 
 # Clean Architecture Plan
 
 Turn a requirement into an implementation plan that respects Clean Architecture: the four layers, the Dependency Rule (source-code dependencies point only inward), boundary crossing through inner-layer-owned interfaces, and DTOs across boundaries. The deliverable is always a **markdown plan document** — this skill plans, it does not write production code.
 
-The skill runs in one of two operating modes, and everything else in this document applies to both unless a step says otherwise.
-
 Ground rules for every plan live in [clean-feature/references/principles.md](clean-feature/references/principles.md). Read it first if you are not already applying its rules from memory in this conversation. For a compact orientation — the canonical directory layout, the boundary-crossing pattern, and the dependency direction at a glance — see [clean-feature/references/core-concept.md](clean-feature/references/core-concept.md); reach for it when you need the shape of a Clean Architecture project rather than the full rules.
 
 ## Step 0 — Determine the operating mode
 
-- **Interactive** — a user invoked this skill directly with a requirement or feature description. Converse normally: ask when genuinely ambiguous, confirm choices, deliver conversationally.
-- **Orchestrated** — a orchestrator (such as the clean-start skill) instantiated this skill as a subagent and passed a **feature brief** (described below). There is no user at the other end of this session — the orchestrator owns the conversation. Therefore: **never stop to ask a question mid-run.** Where interactive mode would ask, make the most defensible assumption, record it, and surface it in the return contract so the orchestrator can put it to the user. A subagent that blocks on a question it cannot deliver stalls the whole run; a subagent that guesses silently poisons every feature after it. Recording and returning is the only correct middle.
+- **Interactive** — a user invoked clean-architecture directly with a requirement or feature description. Converse normally: ask when genuinely ambiguous, confirm choices, deliver conversationally.
+- **Orchestrated** — an orchestrator (such as clean-start) instantiated clean-architecture as a subagent and passed a **feature brief** (described below). There is no user at the other end of this session — the orchestrator owns the conversation. Therefore: **never stop to ask a question mid-run.** Where interactive mode would ask, make the most defensible assumption, record it, and surface it in the return contract so the orchestrator can put it to the user. Blocking stalls the run; guessing silently poisons every feature after it.
 
 Detect the mode by the input's shape: a feature brief (verbatim feature entry + document paths + mode setting) means orchestrated; free-form prose from a person means interactive. If a direct user hands you a brief-shaped input, treat it as interactive — you can still ask them things.
 
@@ -45,6 +43,8 @@ In **orchestrated mode the starting point is always Specific** — the orchestra
 
 ## Step 2 — Understand the context
 
+**Project rules come first.** Before any of the contexts below, look for the project's own architecture rules — `CLAUDE.md`, `.claude/rules/*.md`, `.cursor/rules/*`, `docs/architecture*.md` — and read whatever you find. [clean-feature/references/principles.md](clean-feature/references/principles.md) holds the general rules; a project rules file holds *this* project's technology-shaped decisions (stack, folder layout, naming, error handling, DI, framework choice) and is read as an extension of it. Where the two conflict, the project file wins on anything technology-shaped, and principles.md wins on the Dependency Rule, the layer boundaries, and boundary-crossing — no project overrides those. Name the files you read in the plan's "Context" section. If the project points at a rules file that turns out to be empty or a placeholder, say so and treat the project as greenfield on the points it was supposed to settle.
+
 Before writing anything, establish which of three contexts you are in — they are not exclusive; an orchestrated run in an existing repository is contexts 1 and 3 at once:
 
 1. **Existing codebase** — explore it first: find the layer folders, naming conventions, error-handling style, and how boundaries are currently crossed. The plan must extend the project's existing dialect of Clean Architecture, not impose a new one. Note the conventions you found in the plan's "Context" section.
@@ -53,7 +53,7 @@ Before writing anything, establish which of three contexts you are in — they a
 
 Then **extract the raw material** from the requirement: candidate entities and their invariants, use cases (verb + noun), external systems (payment, email, storage…), and actors. These become the skeleton of the plan. In orchestrated mode the alignment record overrides inference — where it names a boundary, a failure behavior, or a scope edge, that is the answer.
 
-**Contradiction discipline.** When the feature being planned genuinely needs something incompatible with an earlier plan — a port shaped differently, an entity split, a convention broken — never let the new plan quietly differ, and never work around the conflict with a parallel abstraction. Two plans describing incompatible architectures is the worst outcome this skill can produce, because everything downstream inherits the split. Plan the feature the way it should be, describe the conflict precisely (which earlier plan, which section, what must change there and why), and return it as a **contradiction** in the return contract. Resolving it — updating the earlier plan and whatever was built from it — is the orchestrator's decision, not yours.
+**Contradiction discipline.** When the feature being planned genuinely needs something incompatible with an earlier plan — a port shaped differently, an entity split, a convention broken — never let the new plan quietly differ, and never work around the conflict with a parallel abstraction. Plan the feature the way it should be, describe the conflict precisely (which earlier plan, which section, what must change there and why), and return it as a **contradiction** in the return contract. Resolving it — updating the earlier plan and whatever was built from it — is the orchestrator's decision, not yours.
 
 ## Step 3 — Write the plan
 
