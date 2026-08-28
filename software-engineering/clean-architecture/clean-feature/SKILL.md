@@ -63,13 +63,11 @@ Sooner or later the code will disagree with the document — a port method doesn
 - **Mechanical gaps** — a name the plan left generic, a detail the dialect settles (folder, casing, test naming). Fill them in the project's dialect and record each in the plan as a noted deviation. No one needs to be stopped for these.
 - **Structural defects** — a missing or misshapen port, a wrong invariant, an unmapped outcome, a Dependency Rule violation in the plan itself. In **interactive mode**: stop, update the plan first, and if the change touches anything the user confirmed, bring that specific decision back to them before continuing. In **orchestrated mode**: do not redesign the architecture from inside a build subagent — stop the affected step, describe the defect precisely (plan section, what must change, why), and return it as a **plan defect** in the return contract so the orchestrator can rerun planning and then rebuild. Finish whatever steps the defect does not touch, so the orchestrator loses as little as possible.
 
-Either way, when the run ends, the plan document reflects what was actually built — deviations recorded, resolved questions answered in place — because every document downstream is derived from it.
-
 ## Step 4 — Verify and self-check
 
-Finish with whatever verification the project actually has: the build always, the test suite if the project has one, architecture tests or an import linter if the plan or the project introduces them. **Never deliver on red** — on any of them. A project with no test suite verifies with a green build; that is a complete verification, not a partial one.
+Finish with whatever verification the project actually has: the build always, the test suite if the repository has one — whether or not this run added tests — architecture tests or an import linter if the plan or the project introduces them. **Never deliver on red** — on any of them. A project with no test suite verifies with a green build; that is a complete verification, not a partial one.
 
-Then audit the built slice against the **Dependency Rule** and **Placement of logic** sections of [references/plan-checklist.md](references/plan-checklist.md), reading each line against the code rather than the plan. And check that every error outcome named in the use case's result type is mapped in the delivery adapter — the most common gap in implemented slices, same as in plans; where §7 named tests, each outcome must be covered by one too. Fix what the audit catches before delivering.
+Then audit the built slice against the **Dependency Rule** and **Placement of logic** sections of [references/plan-checklist.md](references/plan-checklist.md), reading each line against the code rather than the plan. And check that every error outcome named in the use case's result type is mapped in the delivery adapter; where §7 named tests, each outcome must be covered by one too. Fix what the audit catches before delivering.
 
 ## Step 5 — Deliver
 
@@ -89,4 +87,4 @@ Then audit the built slice against the **Dependency Rule** and **Placement of lo
 - **Blockers:** <missing brief pieces or anything preventing a green slice — "None" if none>
 ```
 
-Write "None" rather than omitting a line, so the orchestrator never has to wonder whether an empty category was empty or forgotten. A red verification with its cause returned honestly beats a green claim the orchestrator's clean-check will disprove.
+Write "None" rather than omitting a line.

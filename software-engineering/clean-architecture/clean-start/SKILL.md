@@ -126,7 +126,7 @@ Instantiate a subagent that runs the **clean-feature** skill to build what the p
 
 The first feature produces one working path from the delivery mechanism through to the database and back; every later feature adds to that structure.
 
-It returns what was built, where, and whether the project's verification is green — the build always, the test suite where the run has one. **Do not move on while red.** A `tests: no` run verifies on a green build, and that is a complete verification, not a partial one. If implementation reveals the plan was wrong — a library cannot do what it assumed, an invariant does not hold, a port is missing — stop, return to Phase 2 to fix the plan, then rebuild. Never let the code diverge from its plan; every document this skill produces is derived from those plans.
+It returns what was built, where, and whether the project's verification is green — the build always, the test suite if the repository has one. **Do not move on while red.** A `tests: no` run verifies on a green build, and that is a complete verification, not a partial one. If implementation reveals the plan was wrong — a library cannot do what it assumed, an invariant does not hold, a port is missing — stop, return to Phase 2 to fix the plan, then rebuild. Never let the code diverge from its plan.
 
 ### Phase 4 — register the step (clean-check, inline)
 
