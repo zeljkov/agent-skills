@@ -104,4 +104,4 @@ Fix what the checklist catches, then deliver.
 - **Blockers:** <missing brief pieces or anything preventing a sound plan — "None" if none>
 ```
 
-Write "None" rather than omitting a line, so the orchestrator never has to wonder whether an empty category was empty or forgotten.
+Write "None" rather than omitting a line.
