@@ -86,7 +86,7 @@ In `end-only` pacing, skip this phase entirely — the report at Phase 5 is what
 
 Otherwise, stop here and align before the feature is planned. This is a gate, not a courtesy: no plan exists before explicit sign-off on the shape of the thing being planned.
 
-Nothing has been decided yet — that is the point of stopping here. The breakdown names the feature, describes it, and lists its dependencies; it does not say where its boundaries fall, how it behaves when things fail, which entities it splits into, which ports it needs, or how far it is meant to reach. Phase 2 will settle every one of those by inference if you let it, and each inference is cheaper to correct now than after a plan document exists and later features have inherited it.
+Nothing has been decided yet — that is the point of stopping here. The breakdown names the feature, describes it, and lists its dependencies; it does not say where its boundaries fall, how it behaves when things fail, which entities it splits into, which ports it needs, or how far it is meant to reach. Phase 2 can settle every one of those by inference.
 
 Play your reading of the feature back compactly: what you understand it to do, what you take to be in and out of its scope, what the breakdown leaves open for the plan to decide, the assumptions you would otherwise proceed on, and where it touches features already built. Then ask about the one or two things that could plausibly differ. Ask decision-shaped questions with concrete options ("should a failed payment retry or fail loudly?"), not open ones ("any thoughts on this feature?"). Do not ask what the breakdown, the development plan, the codebase, or an earlier answer already settles, and do not ask a question whose every possible answer leads to the same plan — make that call yourself and state it in the playback instead.
 
@@ -145,7 +145,7 @@ The annotated line, identical in both documents:
 
 In `plan-only` mode the tail reads `— planned 2026-08-22` and the box stays empty.
 
-If clean-check fails the feature — a Dependency Rule violation, a red verification, a plan that contradicts an earlier one — do not register it. Missing tests in a `tests: no` run are not a failure and must never be reported as one. Fix it (back through Phase 2 if the plan is wrong, Phase 3 if the code is), then re-check. Registration asserts, in both source documents, that the step was verified — so never register an unverified feature.
+If clean-check fails the feature — a Dependency Rule violation, a red verification, a plan that contradicts an earlier one — do not register it. Missing tests in a `tests: no` run are not a failure and must never be reported as one. Fix it (back through Phase 2 if the plan is wrong, Phase 3 if the code is), then re-check. Never register an unverified feature.
 
 ### Phase 5 — checkpoint
 
@@ -172,7 +172,7 @@ The two per-feature stops do different jobs: **Align settles the feature's shape
 
 Two things interrupt the run regardless of pacing: a contradiction between feature plans (Phase 2), and a correction that invalidates something the user already confirmed. `end-only` means "don't stop for routine progress", not "don't stop when the agreed shape changed".
 
-**Parallelism.** features that depend on nothing in flight may run through Phases 2 and 3 in parallel subagents — Phase 4 runs inline, one feature at a time, after the builds it registers have returned — but only in `end-only` pacing (`per-feature` is serial by definition), and never before the first feature has completed, since the first plan is what the others inherit their conventions from. Never parallelize across a dependency edge.
+**Parallelism.** features that depend on nothing in flight may run through Phases 2 and 3 in parallel subagents — Phase 4 runs inline, one feature at a time, after the builds it registers have returned — but only in `end-only` pacing (`per-feature` is serial by definition), and never before the first feature has completed. Never parallelize across a dependency edge.
 
 ## Step 2 — the master implementation document
 
