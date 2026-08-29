@@ -44,4 +44,4 @@ Checkboxes here come at two granularities, and confusing them is the easiest way
 1. The **breakdown name** is the identity. The development plan copies it exactly; match on the full name string.
 2. The **plan** matches through its §1 verbatim entry; the filename's kebab-case topic is corroboration, not proof — two features can produce similar filenames.
 3. The **master document** matches by plan path, then by name.
-4. **A near-miss is not a match.** Differing by a word, a tense, or an "and" may mean genuinely different scope ("Cancel a booking" vs "Cancel a booking with refund"). Leave it, report it as unmatched — a wrong tick is unrecoverable in a way an unticked box is not.
+4. **A near-miss is not a match.** Differing by a word, a tense, or an "and" may mean genuinely different scope ("Cancel a booking" vs "Cancel a booking with refund"). Leave it, report it as unmatched.
