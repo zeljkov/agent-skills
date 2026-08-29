@@ -18,7 +18,7 @@ The rules the code must follow live in this skill's references, and they bind th
 ## Step 0 — Determine the operating mode
 
 - **Interactive** — a user invoked clean-feature directly with a plan path (or a plan pasted inline). Converse normally: resolve the plan's open questions with them before building, confirm consequential calls, deliver conversationally.
-- **Orchestrated** — an orchestrator (such as clean-start) instantiated clean-feature as a subagent and passed an **implementation brief** (below). There is no user at the other end of this session — the orchestrator owns the conversation. Therefore: **never stop to ask a question mid-run.** Where interactive mode would ask, make the most defensible reading, record it, and surface it in the return contract. Blocking stalls the run; guessing silently ships code nobody agreed to.
+- **Orchestrated** — an orchestrator (such as clean-start) instantiated clean-feature as a subagent and passed an **implementation brief** (below). There is no user at the other end of this session — the orchestrator owns the conversation. **Never stop to ask a question mid-run.** Where interactive mode would ask, make the most defensible reading, record it, and surface it in the return contract.
 
 Detect the mode by the input's shape: an implementation brief (plan path + verbatim feature entry + prior-plan paths) means orchestrated; a plan path or free-form prose from a person means interactive. If a direct user hands you a brief-shaped input, treat it as interactive — you can still ask them things.
 
@@ -32,7 +32,7 @@ The brief contains exactly these, and each one changes what you do:
 2. **The feature's entry from the breakdown, verbatim** — the scope. If the plan and the entry disagree about scope, that is a plan defect to return, not a choice to make.
 3. **Paths of every feature implementation plan already produced in this run** — the conventions already in force: stack, layer layout, naming, ports already defined, entities already modeled. Together with whatever code earlier features produced, these are the dialect your slice must match.
 
-If a brief arrives with pieces missing — no plan path, no prior-plan paths on a non-first feature — do not guess around the gap: note it and return it as a blocker. The orchestrator promised the plan was ready to execute; hold it to that.
+If a brief arrives with pieces missing — no plan path, no prior-plan paths on a non-first feature — do not guess around the gap: note it and return it as a blocker.
 
 ## Step 1 — Absorb the contract
 
@@ -58,10 +58,10 @@ Discipline that applies at every step:
 
 ## Step 3 — When reality disagrees with the plan
 
-Sooner or later the code will disagree with the document — a port method doesn't exist as assumed, an invariant conflicts with existing data, a mapping can't work as written, or the plan violates the ground rules in principles.md. Never silently drift. Classify the disagreement:
+Where the code disagrees with the document — a port method doesn't exist as assumed, an invariant conflicts with existing data, a mapping can't work as written, or the plan violates the ground rules in principles.md — never silently drift. Classify the disagreement:
 
 - **Mechanical gaps** — a name the plan left generic, a detail the dialect settles (folder, casing, test naming). Fill them in the project's dialect and record each in the plan as a noted deviation. No one needs to be stopped for these.
-- **Structural defects** — a missing or misshapen port, a wrong invariant, an unmapped outcome, a Dependency Rule violation in the plan itself. In **interactive mode**: stop, update the plan first, and if the change touches anything the user confirmed, bring that specific decision back to them before continuing. In **orchestrated mode**: do not redesign the architecture from inside a build subagent — stop the affected step, describe the defect precisely (plan section, what must change, why), and return it as a **plan defect** in the return contract so the orchestrator can rerun planning and then rebuild. Finish whatever steps the defect does not touch, so the orchestrator loses as little as possible.
+- **Structural defects** — a missing or misshapen port, a wrong invariant, an unmapped outcome, a Dependency Rule violation in the plan itself. In **interactive mode**: stop, update the plan first, and if the change touches anything the user confirmed, bring that specific decision back to them before continuing. In **orchestrated mode**: do not redesign the architecture from inside a build subagent — stop the affected step, describe the defect precisely (plan section, what must change, why), and return it as a **plan defect** in the return contract so the orchestrator can rerun planning and then rebuild. Finish whatever steps the defect does not touch.
 
 ## Step 4 — Verify and self-check
 
