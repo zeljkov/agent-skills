@@ -657,18 +657,6 @@ bigger than four developers.
 
 ---
 
-### 8. Cautions from the reviewed templates
-
-| Pattern seen | Why it hurts |
-| --- | --- |
-| `features/{data,domain,presentation}` with no feature folders | Layer-first at scale: every datasource of every feature lands in one bucket. |
-| `product_entity.g.dart` under `domain/` | Serialization codegen in the innermost ring — the domain now knows JSON. |
-| `core/blocs/theme`, `core/blocs/translate` | Application state parked in the innermost ring. |
-| `core/params/sign_in_params.dart` | One use case's input made globally visible. |
-| `core/clients/http_client.dart`, `core/databases/api/firestore_consumer.dart` | A raw SDK loose in `core/`, importable from anywhere. It belongs behind an interface in `core/infrastructure/`, which only `data/` imports. |
-| A "theme" feature with entity + repository + 2 use cases | Over-application: a preference toggle is a `SharedPreferences` call behind a cubit. |
-| `core/domain/entities/user.dart` | A shared kernel that becomes the place every ambiguous entity lands. Put a shared entity in the feature that owns its lifecycle. |
-
 ## Implementation vertical slice
 
 The `orders` feature, traced end to end as skeletons — every file at its real path, with the
