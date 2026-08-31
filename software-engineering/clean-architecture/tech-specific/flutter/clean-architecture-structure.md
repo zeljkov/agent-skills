@@ -89,16 +89,6 @@ touch `serviceLocator`.
 
 ---
 
-### The point of inversion
-
-```
-features/orders/domain/repositories/order_repository.dart       abstract interface class OrderRepository   ← the contract
-features/orders/data/repositories/order_repository_impl.dart    class OrderRepositoryImpl implements ...   ← the fulfilment
-```
-
-Control flows outward at runtime, but the use case's *import* points at `domain/`. Every crossing
-of the data boundary works this way.
-
 ## Clean Architecture directory structure
 
 Feature-first: features are top-level, layers nest inside them.
@@ -190,9 +180,6 @@ shared; it never says which ring it lands in — file it by its row in the summa
 is written in; `exceptions.dart` and `infrastructure/` are outermost; `config/router/` is the
 composition root; `config/theme/`, `config/translations/` and `constants/` are framework
 configuration.
-
-Business meaning never earns admission. Two features sharing an entity are one feature — split the
-meaning-free part into `core/` and leave the entity in the feature that owns it.
 
 Do **not** put a thing in `core/` because it might be shared later. Move it there on the second use,
 not in anticipation of one. A `core/` that accumulates one-feature helpers becomes the junk drawer
