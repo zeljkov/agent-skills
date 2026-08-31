@@ -278,7 +278,7 @@ Rules that are not obvious from the table:
   happened. `OrderListLoading` / `OrderListLoaded` / `OrderListFailure` — how things are.
 - Suffix `Impl` appears **only** in `data/`. If you have written `SomethingImpl` in `domain/` or
   `presentation/`, something is in the wrong folder.
-- Package imports use `package:storefront/...` — the pubspec package name is `storefront`, notwithstanding the
+- Package imports use `package:<app-name>/...` — `<app-name>` is the pubspec package name, not the
   directory name.
 
 ---
@@ -920,4 +920,4 @@ class OrderListLayout extends StatelessWidget {
 ## Package imports
 
 Within a feature, relative imports are fine and keep the slice portable. Across features and into
-`core/`, always use `package:storefront/...`. Never reach into another feature with `../../`.
+`core/`, always use `package:<app-name>/...` — for the crossings the Dependency Rule allows. Never reach into another feature with `../../`.
