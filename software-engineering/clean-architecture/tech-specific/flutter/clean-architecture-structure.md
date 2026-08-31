@@ -52,8 +52,7 @@ ring but is imported only by `domain/usecases/` — `entities/` imports nothing.
 
 **The domain layer is pure Dart.** That is the load-bearing rule of this whole document. If a file in
 `domain/` imports `package:flutter`, `cloud_firestore`, `firebase_auth`, any other pub package, or
-anything from `data/` or `presentation/`, the architecture is broken — not stylistically, but actually: the business rules have
-become un-testable without a device and un-portable off Firebase.
+anything from `data/` or `presentation/`, the architecture is broken — not stylistically, but actually: the business rules have become un-testable without a device and un-portable off Firebase.
 
 ---
 
@@ -69,12 +68,6 @@ domain/        ──imports──▶  any package      ❌  (pure Dart only —
 presentation/  ──imports──▶  data/            ❌  (see below)
 data/          ──imports──▶  presentation/    ❌
 ```
-
-`presentation/` never importing `data/` is the rule most often broken by accident. A BLoC depends on
-`WatchOrdersUseCase` — declared in `domain/` — and get_it hands it an instance built over
-`OrderRepositoryImpl` at runtime. The BLoC never names the implementation, or even the repository.
-That is dependency inversion doing its job: control flows outward at runtime, the source dependency
-still points inward.
 
 Some files import outward, and none is an exception to the Dependency Rule — all are composition
 root, the outermost ring. `main_*.dart`, `bootstrap.dart`, `service_locator.dart` and the
