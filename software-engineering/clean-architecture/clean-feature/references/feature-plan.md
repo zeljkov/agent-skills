@@ -68,6 +68,6 @@ only if §7 named tests; architecture tests only if the plan introduces them.
 - **One slice, one use case.** If the "feature" decomposes into several use cases ("manage bookings"), stop and switch to the general plan — or ask the user to pick one slice.
 - **Classify first**: command (state change — has invariants, events, validation) or query (read — usually no domain change, projects straight to a response DTO, must not return entities).
 - **Reuse before invention.** In an existing codebase the slice should look like its neighboring slices: same naming pattern, same folders, same error style. Copy the project's dialect, and say in §2 which existing slice you used as the reference example.
-- **Every error outcome named in §5 must appear again in §6**, mapped to a transport response — an outcome the delivery adapter cannot express is the most common gap in slice plans. Where §7 names tests, each outcome appears a third time, as a test.
+- **Every error outcome named in §5 must appear again in §6**, mapped to a transport response. Where §7 names tests, each outcome appears a third time, as a test.
 - **New ports need justification.** A new port is warranted by a genuine boundary (external system, swap-ability, keeping the use case constructible without infrastructure) — not by symmetry with other slices. If an existing port already offers the needed method, extend or reuse it.
 - **Tests are opt-in** (see principles.md). Plan them only when the user asked; otherwise §7 says so in one line and no section treats their absence as unfinished work.

@@ -6,9 +6,9 @@ argument-hint: <requirement: features breakdown and development plan>
 
 # Clean Start — Requirement → (Agreed) Plan → (Working Code)
 
-Use a procesed requirement — its features breakdown and its development plan — and carry it, iterating feature-by-feature and in priority order, through alignment, planning, implementation, and verification, until the whole scope is planned or implemented and a resulting master implementation document ties everything together.
+Use a processed requirement — its features breakdown and its development plan — and carry it, iterating feature-by-feature and in priority order, through alignment, planning, implementation, and verification, until the whole scope is planned or implemented and a resulting master implementation document ties everything together.
 
-Work as the run's **orchestrator, not its craftsman**. Plans come from the clean-architecture skill, implementations from clean-feature, verifications from clean-check. What this skill owns is the sequence, the settings, the conversation with the user, and the record that binds the artifacts to the requirement they came from.
+Work as the run's **orchestrator, not its craftsman**. Plans come from the clean-architecture skill, implementations from clean-feature, verifications from clean-check. What clean-start owns is the sequence, the settings, the conversation with the user, and the record that binds the artifacts to the requirement they came from.
 
 ## Inputs
 
@@ -40,7 +40,7 @@ Two of the four are conditional, each on a different setting:
 - `pacing` decides whether Align runs
 - `mode` decides whether Build does
 - a `plan-only`, `per-feature` run is therefore Align → Plan → Register
-- an `end-only`, `plan-and-implement` so run is Plan → Build → Register
+- an `end-only`, `plan-and-implement` run is therefore Plan → Build → Register
 
 Once the list is exhausted, a **master implementation document** indexes what was done and points at every artifact.
 
@@ -86,7 +86,7 @@ In `end-only` pacing, skip this phase entirely — the report at Phase 5 is what
 
 Otherwise, stop here and align before the feature is planned. This is a gate, not a courtesy: no plan exists before explicit sign-off on the shape of the thing being planned.
 
-Nothing has been decided yet — that is the point of stopping here. The breakdown names the feature, describes it, and lists its dependencies; it does not say where its boundaries fall, how it behaves when things fail, which entities it splits into, which ports it needs, or how far it is meant to reach. Phase 2 will settle every one of those by inference if you let it, and each inference is cheaper to correct now than after a plan document exists and later features have inherited it.
+Nothing has been decided yet — that is the point of stopping here. The breakdown names the feature, describes it, and lists its dependencies; it does not say where its boundaries fall, how it behaves when things fail, which entities it splits into, which ports it needs, or how far it is meant to reach. Phase 2 can settle every one of those by inference.
 
 Play your reading of the feature back compactly: what you understand it to do, what you take to be in and out of its scope, what the breakdown leaves open for the plan to decide, the assumptions you would otherwise proceed on, and where it touches features already built. Then ask about the one or two things that could plausibly differ. Ask decision-shaped questions with concrete options ("should a failed payment retry or fail loudly?"), not open ones ("any thoughts on this feature?"). Do not ask what the breakdown, the development plan, the codebase, or an earlier answer already settles, and do not ask a question whose every possible answer leads to the same plan — make that call yourself and state it in the playback instead.
 
@@ -103,13 +103,14 @@ Give the subagent exactly:
 - the feature's entry from the breakdown, **verbatim** — name, description, dependencies;
 - its priority label from the development plan;
 - the paths of both source documents, and the feature's Phase 1 alignment record within them — required reading, not background: it is the agreed shape the plan is built on;
+- **the paths of the project's architecture rules files** — `CLAUDE.md`, `.claude/rules/*.md`, or whatever this project uses — when it has any: the technology-shaped decisions every plan in the run must conform to;
 - **the paths of every feature implementation plan already produced in this run**, with a one-line note of the conventions they established — stack, layer layout, naming, ports already defined, entities already modeled;
 - the `mode`, so the plan states whether it is a document to be executed later or immediately;
 - the `tests` setting, which decides §7 of the plan and nothing else.
 
 Nothing else. A subagent handed the whole conversation re-decides project-level questions inside a single feature.
 
-Let clean-architecture run its full process: explore the existing codebase for conventions, extract the entities and use cases this feature needs, write the plan document, run its self-check. Do not trim it to move through the list faster — the plan document is the input to every later step, and in `plan-only` mode it is the feature's entire deliverable.
+Let clean-architecture run its full process; do not trim it to move through the list faster. The plan document is the input to every later step, and in `plan-only` mode it is the feature's entire deliverable.
 
 It returns the **feature implementation plan** path (a markdown document — clean-architecture names it), the decisions and assumptions it made, and anything it needs from the user.
 
@@ -123,9 +124,9 @@ In `plan-only` mode there is nothing to build: the plan is this feature's delive
 
 Instantiate a subagent that runs the **clean-feature** skill to build what the plan just specified. Give it the feature implementation plan's path, the feature's entry verbatim, and the paths of the earlier feature plans. Tell it to implement the plan as written, not to re-decide it.
 
-It builds in the plan's order, from the inside out: Domain entities with their invariants; then Application use cases with their ports; then the adapters and the composition-root wiring for this feature. Tests appear only where the plan's §7 names them, which happens only in a `tests: yes` run. The first feature therefore produces one working path from the outside in to the database and back; every later feature adds to that structure.
+The first feature produces one working path from the delivery mechanism through to the database and back; every later feature adds to that structure.
 
-It returns what was built, where, and whether the project's verification is green — the build always, the test suite where the run has one. **Do not move on while red.** A `tests: no` run verifies on a green build, and that is a complete verification, not a partial one. If implementation reveals the plan was wrong — a library cannot do what it assumed, an invariant does not hold, a port is missing — stop, return to Phase 2 to fix the plan, then rebuild. Never let the code diverge from its plan; every document this skill produces is derived from those plans.
+It returns what was built, where, and whether the project's verification is green — the build always, the test suite if the repository has one. **Do not move on while red.** A `tests: no` run verifies on a green build, and that is a complete verification, not a partial one. If implementation reveals the plan was wrong — a library cannot do what it assumed, an invariant does not hold, a port is missing — stop, return to Phase 2 to fix the plan, then rebuild. Never let the code diverge from its plan.
 
 ### Phase 4 — register the step (clean-check, inline)
 
@@ -144,7 +145,7 @@ The annotated line, identical in both documents:
 
 In `plan-only` mode the tail reads `— planned 2026-08-22` and the box stays empty.
 
-If clean-check fails the feature — a Dependency Rule violation, a red verification, a plan that contradicts an earlier one — do not register it. Missing tests in a `tests: no` run are not a failure and must never be reported as one. Fix it (back through Phase 2 if the plan is wrong, Phase 3 if the code is), then re-check. Registration asserts, in both source documents, that the step was verified — so never register an unverified feature.
+If clean-check fails the feature — a Dependency Rule violation, a red verification, a plan that contradicts an earlier one — do not register it. Missing tests in a `tests: no` run are not a failure and must never be reported as one. Fix it (back through Phase 2 if the plan is wrong, Phase 3 if the code is), then re-check. Never register an unverified feature.
 
 ### Phase 5 — checkpoint
 
@@ -171,7 +172,7 @@ The two per-feature stops do different jobs: **Align settles the feature's shape
 
 Two things interrupt the run regardless of pacing: a contradiction between feature plans (Phase 2), and a correction that invalidates something the user already confirmed. `end-only` means "don't stop for routine progress", not "don't stop when the agreed shape changed".
 
-**Parallelism.** features that depend on nothing in flight may run through Phases 2 and 3 in parallel subagents — Phase 4 runs inline, one feature at a time, after the builds it registers have returned — but only in `end-only` pacing (`per-feature` is serial by definition), and never before the first feature has completed, since the first plan is what the others inherit their conventions from. Never parallelize across a dependency edge.
+**Parallelism.** features that depend on nothing in flight may run through Phases 2 and 3 in parallel subagents — Phase 4 runs inline, one feature at a time, after the builds it registers have returned — but only in `end-only` pacing (`per-feature` is serial by definition), and never before the first feature has completed. Never parallelize across a dependency edge.
 
 ## Step 2 — the master implementation document
 
@@ -218,12 +219,6 @@ If `understanding-review` was not pre-answered, ask it now, and log the question
 **No** — go to *Delivering*.
 
 **Yes** — for each feature, in priority order: say what you understand it to do, what lies in and out of its scope, and what its plan assumed. Ask whether that matches. Where it does not, correct that feature's plan and any earlier plan it touches, log which built features are affected, tell the user what needs rebuilding, and carry on to the next feature.
-
-## Architecture discipline while coding
-
-Applies whenever clean-feature is building (`plan-and-implement` mode).
-
-The Dependency Rule is checked at write time, not review time: an import from an outer layer inside domain or application code is a bug even when everything builds and passes. Business invariants belong on entities, orchestration in use cases, translation in adapters — exactly where the feature's plan placed them. A feature's plan is also bound by what already exists: reuse the ports and entities earlier plans defined instead of adding parallel ones, and when reuse does not fit, change the earlier plan at Phase 2 rather than work around it.
 
 ## Delivering
 
