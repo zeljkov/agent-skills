@@ -198,26 +198,6 @@ Do **not** put a thing in `core/` because it might be shared later. Move it ther
 not in anticipation of one. A `core/` that accumulates one-feature helpers becomes the junk drawer
 that feature-first was meant to eliminate.
 
-### The definition of a feature
-
-**A feature is a functional capability, not a screen.** This is the single most common way a
-feature-first project goes wrong: someone creates `order_list/`, `order_detail/`, and `place_order/` as three
-sibling features, and then the same `Order` entity, the same DTO, and the same repository get duplicated
-or arbitrarily assigned to one of them.
-
-Ask: *what can the user accomplish?* `orders`, `auth`, `catalog`, `shipments` — those are
-features. `order_list_screen` is a page inside `orders/presentation/pages/`.
-
-A feature owns exactly one coherent set of entities. If two "features" share an entity, they are one
-feature.
-
-### Cross-feature dependencies
-
-Allowed, but only presentation→domain and only downhill: `shipments/presentation/` may import
-`orders/domain/entities/order.dart` to show which order a shipment belongs to. Never import another
-feature's `data/` or `presentation/`. If two features import each other's domain, they are one
-feature, or the shared part belongs in `core/`.
-
 ---
 
 ### Adding a New Feature
