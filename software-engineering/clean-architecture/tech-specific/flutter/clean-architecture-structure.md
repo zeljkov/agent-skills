@@ -269,18 +269,6 @@ That's it — and deleting the feature is deleting this folder and that line.
 | Result | `result.dart` | `Result<T>` (sealed) + `Ok`, `Err` | `core/utils/` |
 | Exception | `exceptions.dart` | `ServerException`, `CacheException` | `core/error/` |
 
-Rules that are not obvious from the table:
-
-- **Use cases are named as verb phrases**, not nouns: `GetOrdersUseCase`, `PlaceOrderUseCase`,
-  `SignOutUseCase`. One class, one public method, and that method is `call` so the use case is
-  invocable like a function.
-- **Events are past-tense facts, states are conditions.** `OrdersRequested` / `OrderCancelled` — things that
-  happened. `OrderListLoading` / `OrderListLoaded` / `OrderListFailure` — how things are.
-- Suffix `Impl` appears **only** in `data/`. If you have written `SomethingImpl` in `domain/` or
-  `presentation/`, something is in the wrong folder.
-- Package imports use `package:<app-name>/...` — `<app-name>` is the pubspec package name, not the
-  directory name.
-
 ---
 
 ## Implementation overview
