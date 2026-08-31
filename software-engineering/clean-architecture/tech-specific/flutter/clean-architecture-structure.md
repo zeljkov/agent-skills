@@ -248,29 +248,6 @@ That's it — and deleting the feature is deleting this folder and that line.
 
 ---
 
-## Naming conventions
-
-| Artifact | File | Class | Layer |
-| --- | --- | --- | --- |
-| Entity | `order.dart` | `Order` | `features/<f>/domain/entities/` |
-| Repository contract | `order_repository.dart` | `OrderRepository` (`abstract interface class`) | `features/<f>/domain/repositories/` |
-| Use case | `get_orders_usecase.dart` | `GetOrdersUseCase` | `features/<f>/domain/usecases/` |
-| DTO / model | `order_model.dart` | `OrderModel extends Order` | `features/<f>/data/models/` |
-| Remote data source | `order_remote_data_source.dart` | `OrderRemoteDataSource` + `...Impl` | `features/<f>/data/datasources/` |
-| Local data source | `order_local_data_source.dart` | `OrderLocalDataSource` + `...Impl` | `features/<f>/data/datasources/` |
-| Repository impl | `order_repository_impl.dart` | `OrderRepositoryImpl` | `features/<f>/data/repositories/` |
-| BLoC | `order_list_bloc.dart` | `OrderListBloc` | `features/<f>/presentation/bloc/<f>/` |
-| BLoC event | `order_list_event.dart` | `OrderListEvent` (sealed) + `OrdersRequested` | `features/<f>/presentation/bloc/<f>/` |
-| BLoC state | `order_list_state.dart` | `OrderListState` (sealed) + `OrderListLoaded` | `features/<f>/presentation/bloc/<f>/` |
-| BLoC container | `orders_bloc_container.dart` | `OrdersBlocContainer` | `features/<f>/presentation/bloc_container/` |
-| Page | `order_list_page.dart` | `OrderListPage` | `features/<f>/presentation/pages/` |
-| Widget | `order_card.dart` | `OrderCard` | `features/<f>/presentation/widgets/` |
-| Failure | `failures.dart` | `ServerFailure`, `NetworkFailure`, `CacheFailure`, `AuthFailure`, `ValidationFailure`, `UnexpectedFailure` | `core/error/` |
-| Result | `result.dart` | `Result<T>` (sealed) + `Ok`, `Err` | `core/utils/` |
-| Exception | `exceptions.dart` | `ServerException`, `CacheException` | `core/error/` |
-
----
-
 ## Implementation overview
 
 ### 1. Entities — innermost ring
