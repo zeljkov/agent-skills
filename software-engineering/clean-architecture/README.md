@@ -42,36 +42,14 @@ Every skill also works on its own:
 - **Have a plan and want it built?** Invoke `clean-feature` with the plan's path. It treats the plan as a contract: mechanical gaps get filled in the project's dialect and recorded as deviations; structural defects stop the build and go back to planning rather than being worked around.
 - **Feature built and the documents stale?** Invoke `clean-check` with the documents and the codebase. It verifies before it registers — never on a red build, never on file existence alone — and it never asks a question mid-run: anything it can't match or verify is left untouched and named in its registration report.
 
-Five design decisions hold the pack together:
-
-1. **There is no project-wide architecture stage.** The first feature's plan fixes the stack, the layer layout, the naming, and the ports; every later feature inherits those conventions because each planning and building subagent receives the paths of all earlier plans. Contradictions between plans are never left standing — the earlier plan is updated, visibly, with its reason.
-2. **Aligner, planner and executor are delegated; the registrar is not.** Align runs in a `grilling` subagent (a skill outside this pack), and `clean-architecture` and `clean-feature` run as subagents under `clean-start`; `clean-check` runs inline in the orchestrator's own stream, so the evidence behind every tick stays in context.
-3. **Planner and executor share one operating pattern.** Both `clean-architecture` and `clean-feature` detect whether a person invoked them (interactive — ask, confirm, converse) or an orchestrator did (orchestrated — never stop to ask; make the most defensible call, record it, and return it in a structured result contract). That is what lets `clean-start` run unattended without any skill guessing silently.
-4. **Registration is additive; nothing is rewritten.** Each document belongs to the skill that produced it — feature names and descriptions to the breakdown, priorities to the development plan, plan content to `clean-architecture`. Only two things write to them afterwards: Align, which records the agreed shape before planning, and `clean-check`, which ticks the box and may append the plan link and the date. Neither rewords a feature, moves it, or re-prioritizes it. A registrar that also tidied prose would silently rewrite decisions it never made, in the one place everything downstream trusts.
-5. **Tests are opt-in, testability is not.** The four decisions above hold whether or not a run writes tests; all that changes is whether a plan's tests section names cases or reads "None — tests not requested". Nothing in the pack reports an absent test as a gap, a risk, or deferred work when nobody asked for one.
-
-## Shared references
-
-The ground rules live once, under `clean-feature/references/`, and bind plans and code alike:
-
-| Document | Content |
-| --- | --- |
-| `principles.md` | The rules every plan and slice must respect: the four layers, the Dependency Rule, ports and adapters, DTOs across boundaries, where logic lives, the opt-in testing policy, and the anti-over-engineering caveat. |
-| `core-concept.md` | The canonical directory shape and the boundary-crossing pattern at a glance. |
-| `general-plan.md` | Template and guidance for the whole-requirement, layer-by-layer plan. |
-| `feature-plan.md` | Template and guidance for the single-feature vertical-slice plan — the document `clean-feature` executes, section by section. |
-| `plan-checklist.md` | The self-check both skills run before delivering: `clean-architecture` walks the finished plan against it; `clean-feature` audits the built code against its Dependency Rule and placement-of-logic sections. |
-
-`clean-check` carries two of its own instead, since they describe documents rather than code: `document-structure.md` (where the checkboxes live in each of the four document types, how a feature is matched across them, and which items — area headings, out-of-scope entries, "Won't have" entries — deliberately carry no box) and `check-criteria.md` (what evidence earns a tick, and why red and unknown both mean no tick).
-
 ## Tech-specific guides
 
 `tech-specific/` holds guides that pin the pack's technology-neutral rules to one stack. They extend the shared references rather than replace them — the layers and the Dependency Rule still come from `principles.md`. Point a skill at the guide for your stack, or copy the folder into your project and reference it from the plan.
 
 Currently shipped: **Dart & Flutter** (`tech-specific/flutter/`).
 
-| File | What it holds |
-|---|---|
+| Document | Content |
+| --- | --- |
 | `tech-stack.md` | The chosen libraries and why: `flutter_bloc`, `get_it`, sealed `Result<T>`, `freezed`, `go_router`, Firebase, feature-first topology. |
 | `clean-architecture-structure.md` | The full guide: layer-to-directory mapping, file contents and naming, package import rules, error handling, and a worked vertical slice. |
 | `clean-architecture-minimalistic.md` | The same rules compressed to constraints and the import matrix, plus one vertical slice — for when the full guide is more context than the task needs. |
@@ -90,13 +68,3 @@ project-root/
         ├── clean-feature/        ← copied out of it, with its references/
         └── clean-check/          ← copied out of it, with its references/
 ```
-
-Keep each skill's `references/` folder with it — the SKILL.md files link into it by relative path, and `clean-architecture/SKILL.md` reaches its shared references through the nested `clean-feature/references/`. Bring `tech-specific/` along too if you work in the stack it covers.
-
-You don't have to invoke the skills explicitly — once installed, the tool picks the right one automatically when you say things like "break down this requirement", "plan these features", "implement this plan", or "build this feature".
-
-## Usage guide
-
-Agent will execute the plan as written: the domain change with its invariants, the command and handler with every outcome in its result type, the endpoint with its error-to-response mappings, the wiring — then run the project's verification and refuse to deliver on red. Ask for tests and the plan carries them per layer; say nothing and it carries none. Once it's green, `/clean-check` verifies the slice against its plan and ticks it off in the features breakdown, the development plan, and the master implementation document. No plan yet? `/clean-architecture snooze a todo until a given date` produces one first. A whole backlog? `/clean-start` with your features breakdown and development plan runs the entire loop.
-
----
