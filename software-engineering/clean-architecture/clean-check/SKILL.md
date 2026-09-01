@@ -1,6 +1,7 @@
 ---
 name: clean-check
 description: Verify which features are genuinely implemented and register them by marking checkboxes across every Clean Architecture implementation document — features breakdown, development plan, master implementation document, and feature implementation plans. Marking a box is the only edit it ever makes, and it never unchecks. Use whenever a feature has just been implemented and the documents need to catch up, whenever the user asks to mark, check, tick, update progress, or reconcile a breakdown / development plan / implementation plan, and whenever an orchestrator skill (e.g. clean-start or clean-feature) reaches registration after an implementation.
+argument-hint: <the documents and the feature just built — or an orchestrator's registration brief>
 ---
 
 # Clean Check — Verify, then Register

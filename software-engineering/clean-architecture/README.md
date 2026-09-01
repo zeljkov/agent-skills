@@ -13,7 +13,7 @@ The pack is built on a strict separation of roles: one skill conducts, one plans
 | **clean-feature** | Executor | `/clean-feature <feature implementation plan>` | Executes a plan as written: builds the vertical slice inside-out (Domain → Application → Adapters → Wiring) with the Dependency Rule enforced at write time, and tests only where the plan names them. |
 | **clean-check** | Verifier | `/clean-check <documents and the feature just built>` | Verifies a finished feature against its plan and the codebase — artifacts in the layers the plan puts them in, the slice wired end to end, every result-type outcome mapped, verification green — then registers it by ticking the boxes in every document that carries one. |
 
-## How the skills fit together
+## The pipeline, stage by stage
 
 ```
 requirement (features breakdown + development plan)
@@ -21,13 +21,10 @@ requirement (features breakdown + development plan)
         ▼
   clean-start ──── conducts the run, feature by feature, in priority order
         │
-        ├─ Align ────► the grilling skill interviews the user until the feature's shape is agreed
-        │              (per-feature pacing only)
+        ├─ Align ────► grilling subagent → interviews until the shape is agreed
         ├─ Plan ─────► clean-architecture → feature implementation plan (markdown)
         ├─ Build ────► clean-feature → working vertical slice, verification green
-        │              (plan-and-implement mode only)
-        └─ Register ─► clean-check → verified against the code, then annotated in every
-                       document — the box is ticked only once code is green
+        ├─ Register ─► clean-check → verified against the code, mark in every document
         │
         ▼
   master implementation document (index of everything produced)
@@ -40,7 +37,7 @@ Two of the four stages are conditional: `pacing` decides whether Align runs, `mo
 
 Every skill also works on its own:
 
-- **Have a whole requirement?** Start at `clean-start`. It settles `pacing` and `mode` before the first feature — answered at invocation or asked, never assumed — and `understanding-review` by the time the master document is written. `tests` is the exception: it is never asked, and stays `no` unless you raise it yourself. Then it runs the loop above until the scope is planned or implemented.
+- **Have a whole requirement?** Start at `clean-start`. It settles `pacing` and `mode` before the first feature — answered at invocation or asked, never assumed — and `understanding-review` after the master document is written. `tests` is the exception: it is never asked, and stays `no` unless you raise it yourself. Then it runs the loop above until the scope is planned or implemented.
 - **Want a plan without code?** Invoke `clean-architecture` directly. It reads the project's own rules first (`CLAUDE.md`, `.claude/rules/*.md`, `docs/architecture*.md`) and treats them as binding on anything technology-shaped — the Dependency Rule and the layer boundaries stay with `principles.md`. It picks between two plan shapes by scope: a *general* plan (layer by layer, phased) for anything that decomposes into several use cases, or a *feature* plan (one vertical slice, entity to endpoint) for a single use case.
 - **Have a plan and want it built?** Invoke `clean-feature` with the plan's path. It treats the plan as a contract: mechanical gaps get filled in the project's dialect and recorded as deviations; structural defects stop the build and go back to planning rather than being worked around.
 - **Feature built and the documents stale?** Invoke `clean-check` with the documents and the codebase. It verifies before it registers — never on a red build, never on file existence alone — and it never asks a question mid-run: anything it can't match or verify is left untouched and named in its registration report.
@@ -48,7 +45,7 @@ Every skill also works on its own:
 Five design decisions hold the pack together:
 
 1. **There is no project-wide architecture stage.** The first feature's plan fixes the stack, the layer layout, the naming, and the ports; every later feature inherits those conventions because each planning and building subagent receives the paths of all earlier plans. Contradictions between plans are never left standing — the earlier plan is updated, visibly, with its reason.
-2. **Planner and executor are delegated; the registrar is not.** `clean-architecture` and `clean-feature` run as subagents under `clean-start`; `clean-check` runs inline in the orchestrator's own stream, so the evidence behind every tick stays in context.
+2. **Aligner, planner and executor are delegated; the registrar is not.** Align runs in a `grilling` subagent (a skill outside this pack), and `clean-architecture` and `clean-feature` run as subagents under `clean-start`; `clean-check` runs inline in the orchestrator's own stream, so the evidence behind every tick stays in context.
 3. **Planner and executor share one operating pattern.** Both `clean-architecture` and `clean-feature` detect whether a person invoked them (interactive — ask, confirm, converse) or an orchestrator did (orchestrated — never stop to ask; make the most defensible call, record it, and return it in a structured result contract). That is what lets `clean-start` run unattended without any skill guessing silently.
 4. **Registration is additive; nothing is rewritten.** Each document belongs to the skill that produced it — feature names and descriptions to the breakdown, priorities to the development plan, plan content to `clean-architecture`. Only two things write to them afterwards: Align, which records the agreed shape before planning, and `clean-check`, which ticks the box and may append the plan link and the date. Neither rewords a feature, moves it, or re-prioritizes it. A registrar that also tidied prose would silently rewrite decisions it never made, in the one place everything downstream trusts.
 5. **Tests are opt-in, testability is not.** The four decisions above hold whether or not a run writes tests; all that changes is whether a plan's tests section names cases or reads "None — tests not requested". Nothing in the pack reports an absent test as a gap, a risk, or deferred work when nobody asked for one.
@@ -57,8 +54,8 @@ Five design decisions hold the pack together:
 
 The ground rules live once, under `clean-feature/references/`, and bind plans and code alike:
 
-| File | What it holds |
-|---|---|
+| Document | Content |
+| --- | --- |
 | `principles.md` | The rules every plan and slice must respect: the four layers, the Dependency Rule, ports and adapters, DTOs across boundaries, where logic lives, the opt-in testing policy, and the anti-over-engineering caveat. |
 | `core-concept.md` | The canonical directory shape and the boundary-crossing pattern at a glance. |
 | `general-plan.md` | Template and guidance for the whole-requirement, layer-by-layer plan. |
@@ -80,32 +77,26 @@ Currently shipped: **Dart & Flutter** (`tech-specific/flutter/`).
 | `clean-architecture-minimalistic.md` | The same rules compressed to constraints and the import matrix, plus one vertical slice — for when the full guide is more context than the task needs. |
 | `clean-architecture-testing.md` | Where tests live, the harness and doubles each layer takes, and the constraints that never bend. |
 
-## Installation
+## Installation guide
 
-The four skill folders sit next to this file. Copy them into the project you want them in:
+This folder **is** the `clean-architecture` skill — its own `SKILL.md` is the planner, and the other three skills live inside it because they share its references. Copy the folder in as `clean-architecture/`, then copy the three nested skill folders alongside it so each is discoverable on its own:
 
 ```
 project-root/
 └── .claude/
     └── skills/
-        ├── clean-start/
-        ├── clean-architecture/
-        ├── clean-feature/
-        └── clean-check/
+        ├── clean-architecture/   ← this whole folder
+        ├── clean-start/          ← copied out of it
+        ├── clean-feature/        ← copied out of it, with its references/
+        └── clean-check/          ← copied out of it, with its references/
 ```
 
-Keep each skill's `references/` folder with it — the SKILL.md files link into it by relative path. Bring `tech-specific/` along too if you work in the stack it covers.
+Keep each skill's `references/` folder with it — the SKILL.md files link into it by relative path, and `clean-architecture/SKILL.md` reaches its shared references through the nested `clean-feature/references/`. Bring `tech-specific/` along too if you work in the stack it covers.
 
 You don't have to invoke the skills explicitly — once installed, the tool picks the right one automatically when you say things like "break down this requirement", "plan these features", "implement this plan", or "build this feature".
 
-## Try it
+## Usage guide
 
 Agent will execute the plan as written: the domain change with its invariants, the command and handler with every outcome in its result type, the endpoint with its error-to-response mappings, the wiring — then run the project's verification and refuse to deliver on red. Ask for tests and the plan carries them per layer; say nothing and it carries none. Once it's green, `/clean-check` verifies the slice against its plan and ticks it off in the features breakdown, the development plan, and the master implementation document. No plan yet? `/clean-architecture snooze a todo until a given date` produces one first. A whole backlog? `/clean-start` with your features breakdown and development plan runs the entire loop.
 
-## Customizing
-
-Each skill is a plain Markdown file (`SKILL.md`, plus the shared templates under `clean-feature/references/` and `clean-check`'s own two). Renamed your layers, prefer records everywhere, use a different test stack? Edit the templates once and every future plan and slice follows suit. The skills are the executable version of your team's conventions doc.
-
 ---
-
-Built for Clean Architecture development by [Zeljko Vulovic](https://www.linkedin.com/in/zeljko-vulovic/).
