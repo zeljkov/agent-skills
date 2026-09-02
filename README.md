@@ -1,9 +1,34 @@
 # Agent Skills
 
+A collection of skills for AI coding agents, in the [Agent Skills](https://agentskills.io/) format.
 
+Each skill is a folder with a `SKILL.md`; some carry `references/` and `evals/`.
 
-A collection of skills for AI coding agents. Skills are packaged instructions that extend agent capabilities.
+## Product development
 
+Turns a raw requirement into a prioritized plan. `product-development/`
 
+| Skill | Function |
+| --- | --- |
+| **req-to-scope** | Decomposes a requirement into an unprioritized features breakdown with dependencies. |
+| **scope-to-priority** | Prioritizes a features breakdown into a development plan. MoSCoW by default; also P-tiers, RICE, Kano, value-vs-effort, ranked order. |
 
-Skills follow the [Agent Skills](https://agentskills.io/) format.
+## Software engineering
+
+Carries that plan to working code under Clean Architecture. `software-engineering/`
+
+| Skill | Role | Function |
+| --- | --- | --- |
+| **clean-start** | Orchestrator | Traverses a requirement feature by feature, in priority order, through Align → Plan → Build → Register, tied together by a master implementation document. |
+| **clean-architecture** | Planner | Produces the plan document — a phased layer-by-layer plan, or one feature as a vertical slice. Plans only; writes no production code. |
+| **clean-feature** | Executor | Builds the slice inside-out (Domain → Application → Adapters → Wiring), with the Dependency Rule enforced at write time. |
+| **clean-check** | Verifier | Proves a feature is implemented against the codebase, then marks its checkboxes in every document. Marking is its only edit. |
+| **session-handover** | Protocol | Saves an in-progress multi-stage workflow into one handoff document, and resumes from it in a fresh session. |
+
+`clean-architecture/tech-specific/` pins the neutral rules to a stack. Currently shipped: **Dart & Flutter** — tech stack, full structure guide, a compressed variant, and testing.
+
+See [clean-architecture/README.md](software-engineering/clean-architecture/README.md) for the pipeline diagram and installation.
+
+## Installation guide
+
+Copy a skill folder into `.claude/skills/` in your project, or into `~/.claude/skills/` to make it global. Nested skills (`clean-start`, `clean-feature`, `clean-check`) are copied out alongside their parent.
