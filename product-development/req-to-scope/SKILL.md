@@ -85,11 +85,15 @@ Decompose the requirement top-down: broad areas of value first, then the concret
 
 Group features under the **areas of value** they came from (e.g., "Account access", "Catalog", "Reporting"). Areas are organizational headings only — they are not features and carry no checkbox.
 
-Also capture **dependencies at the planning level only**: feature B depends on feature A when B is meaningless or unusable without A (e.g., "Manage saved searches" depends on "Search the catalog"). This is sequencing information for the breakdown, not technical architecture.
+Also capture **dependencies at the planning level only**: feature B depends on feature A when someone could not use B until A exists (e.g., "Manage saved searches" depends on "Search the catalog"). This is sequencing information for the breakdown, not technical architecture.
+
+Check dependencies across areas of value, not only within them, and match every name in a *Depends on* to a feature name written elsewhere in the file.
 
 As you go, attach to each feature the priority it inherits, following "Inherited prioritization". Track which requirement statement each label came from so the review and the file can be trusted.
 
 Record anything the requirement mentions or implies but explicitly excludes ("not in this phase", "later", "out of scope") in a separate **Out of scope** list. This is a scope fence so nobody assumes those things are included — it is not a priority judgment.
+
+An item can be both prioritized and excluded. The exclusion decides: list it under **Out of scope** only, noting the label it carried, and leave it off the checklist. Record any stated condition for reopening it there too.
 
 Do **not** assign priorities, ranks, prioritization labels, scores, or "phase 1 / phase 2" groupings of your own. Absent an inherited label, every feature is equal at this stage. If the user asks for prioritization as part of the same request, still produce this breakdown only and tell them prioritization is a separate step, run on this file afterwards, that turns it into the development plan — one that will keep any inherited scheme rather than replace it.
 
