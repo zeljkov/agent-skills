@@ -23,7 +23,7 @@ Work as a **product owner / organizer, not a technician**. You decide the order 
 
 
 | Method | Use when | Reference |
-|---|---|---|
+| --- | --- | --- |
 | **MoSCoW** (default) | General-purpose; scope fencing for a delivery | `references/moscow.md` |
 | **P-tiers** | Product/tech-team triage by urgency; the breakdown already uses P0/P1/… labels | `references/p-tiers.md` |
 | **RICE** | Comparing many candidates with numeric scores; user can give reach/impact/confidence/effort inputs | `references/rice.md` |
@@ -39,7 +39,11 @@ If the user names a method not in this table, ask whether one of these is close 
 
 ### 1. Breakdown understanding
 
-From the features breakdown or the feature list, identify the **core value** (the feature(s) without which the whole effort is pointless), the **constraints** (deadlines, exclusions), the **dependency graph**, and any **prioritization already recorded** — including which features it covers, which it leaves unclassified, and any notes left for this step. These drive every method.
+From the features breakdown or the feature list, identify the **core value** (the feature(s) without which the whole effort is pointless), the **constraints** (deadlines, exclusions), the **dependency graph**, and any **prioritization already recorded** — including which features it covers, which it leaves unclassified, the meaning it gives each of its own labels, and any notes left for this step. These drive every method.
+
+Dependencies are not only the `Depends on:` lines. A feature whose description promises something another feature delivers — a review, an approval, a notification, data drawn from elsewhere — depends on it just as hard. Read every description before assigning any priority, and record what you find on that feature's line in the plan, marked as undeclared in the breakdown.
+
+A dependency that only part of a feature needs is still a dependency: the feature as written cannot be delivered at its level without the prerequisite.
 
 ### 2. Apply the method
 
@@ -48,7 +52,7 @@ Follow the chosen reference file. Rules that apply to all methods:
 - **Every feature gets exactly one priority** — category, score, or rank.
 - **Dependencies constrain priority**: a feature can never rank below a feature that depends on it. If B depends on A, A is in the same or a higher category / has the same or better rank than B.
 - **Out-of-scope items** from the source breakdown stay out of scope; carry them into the development plan under the method's equivalent of "excluded" (e.g., MoSCoW "Won't have") so the fence is preserved.
-- **Run the method's discipline check** (each reference has one, e.g., "not much more than 60% Must"). If it fails, revisit before presenting.
+- **Run the method's discipline check** (each reference has one, e.g., "not much more than 60% Must"). It tests *your* rating discipline, so it applies to the priorities you assigned. If it fails, revisit before presenting. Where the top category is an inherited definition of release scope rather than a rating — "P0 = required for the Phase 1 launch" — its size is the author's scope decision and the check does not apply to it; state the distribution in Assumptions and move on.
 - Where a method needs inputs you cannot reasonably estimate as an organizer (RICE effort, Kano survey data), make a stated assumption and flag it — or ask the user once, in a single compact message, for just those inputs.
 
 ### 3. Audit inherited priorities: review, don't redo
@@ -56,16 +60,16 @@ Follow the chosen reference file. Rules that apply to all methods:
 Start from the inherited priorities and treat them as correct. "Reviewed, unchanged" is the expected outcome for most features; a change is an exception you can justify by one of the rules below. Work through them in this order:
 
 1. **Fill the gaps.** Features marked unclassified, or simply never mentioned by the source scheme, get a priority now, using the method's rules. Mark each as newly assigned rather than inherited.
-2. **Enforce dependencies.** Where a feature outranks something it depends on, fix it by **promoting the prerequisite** — that preserves the author's intent about the dependent feature. Demote the dependent only if promoting would break the discipline check, and say which it was.
+2. **Enforce dependencies.** Where a feature outranks something it depends on, fix it by **promoting the prerequisite** — that preserves the author's intent about the dependent feature. Demote the dependent only where promoting the prerequisite would contradict the source itself, and say so. Skip the promotion only where the source explicitly addresses this tension and settles it — a label alone is not evidence of deliberateness; then flag it to the user rather than overriding, and list it under **Unresolved dependencies**. Never leave a violation unmentioned.
 3. **Protect the core value.** If a core-value feature sits below the top category, raise it and record why. If the source clearly put it there deliberately, flag it to the user instead of overriding quietly.
-4. **Run the discipline check.** If the inherited distribution fails it (e.g., almost everything is P0), adjust as little as possible: move the features you assigned yourself first, then those the source supported most weakly. Never rebalance wholesale.
+4. **Run the discipline check on what you assigned.** If your own assignments skew the distribution, adjust them. An inherited distribution that fails the check is not yours to fix: where the top category is a defined release scope, record its size in Assumptions and leave it; otherwise flag it to the user. Never rebalance wholesale, and never demote an inherited priority to hit a ratio.
 5. **Settle the notes.** Resolve anything the source breakdown flagged for this step.
 
 Beyond these, leave inherited priorities alone — including ones you would have rated differently. Record every departure from the source with its old value, new value, and reason; a silent overwrite defeats the point of carrying the priorities forward at all.
 
 ### 4. Review with the user
 
-Before writing the file, present the result compactly (feature names under their priority) and ask one question: do these priorities match their intent? Where the breakdown arrived prioritized, mark each entry as inherited, newly assigned, or changed, and lead with the changes so they are the first thing the user sees. Iterate until approved. Skip the review if the user asked for the file directly or is not available.
+Before writing the file, present the result compactly (feature names under their priority) and ask one question: do these priorities match their intent? Where the breakdown arrived prioritized, mark each entry as inherited, newly assigned, or changed, and lead with the changes so they are the first thing the user sees. List any unresolved dependency as a decision the user has to make. Iterate until approved. Skip the review if the user asked for the file directly or is not available.
 
 ### 5. Write the development plan
 
@@ -88,8 +92,8 @@ When the breakdown arrived already prioritized, say so in that first sentence �
 ```markdown
 ## Changes from the breakdown's prioritization
 
-| Feature | Was | Now | Why |
-|---|---|---|---|
+| Feature | Past | Present | Reason |
+| --- | --- | --- | --- |
 | <name> | <inherited label, or "unclassified"> | <label> | <the rule that required it> |
 
 Everything not listed keeps the priority it arrived with.
@@ -97,10 +101,12 @@ Everything not listed keeps the priority it arrived with.
 
 If nothing changed, keep the section and replace the table with one line saying the inherited priorities were reviewed and left as they are.
 
+If a dependency violation was left standing, add an **Unresolved dependencies** section — after the changes when there is one, otherwise straight after Assumptions, whether or not the breakdown arrived prioritized: one line per violation naming the dependent, the prerequisite, both levels, and why the source's placement was not overridden. Omit the section when there is nothing in it.
+
 Rules for the file:
 
-- Features keep their **exact names and descriptions** from the source breakdown; only priority information is added.
-- Inherited priorities keep their **exact labels** — no translation into another method's vocabulary.
+- Features keep their **exact names and descriptions** from the source breakdown; only priority information and dependencies are added.
+- Inherited priorities keep their **exact labels** — no translation into another method's vocabulary. Where the source defines a level itself, its wording replaces the reference's section caption **and the action line beneath it**, which is dropped rather than kept alongside; otherwise both stand as the reference has them.
 - Checklist items (`- [ ]`) remain checklist items; excluded items have no checkbox.
 - Within a category, list features in dependency order.
 - No technologies, estimates, or implementation detail.
