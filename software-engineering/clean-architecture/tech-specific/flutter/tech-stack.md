@@ -11,7 +11,7 @@ Tech Stack & Guidelines
 | Dependency injection | `get_it` | Service locator kept at the composition root only; registration is hand-written, one module per feature |
 | Folder topology | **Feature-first** | Each feature is self-contained and deletable in one `rm -rf` |
 | Error propagation | Sealed `Result<T>` | Compiler-enforced failure handling, zero dependencies, idiomatic modern Dart |
-| Value equality | `equatable` | Entities and value objects extend `Equatable` and list their fields in `props` |
+| Value equality | `equatable` | Entities and value objects extend `Equatable` and list their fields in `props`. The only pub package `domain/` may import |
 | Backend | Firebase (Firestore + Auth) | Confined entirely behind data sources |
 | Networking | `http` + `connectivity_plus` | Firebase covers the app's own data; plain HTTP is for the few third-party endpoints. Both sit behind an interface in `core/infrastructure/` |
 | Routing | `go_router` | Declarative, deep-link capable; routes live in `core/config/router/` |

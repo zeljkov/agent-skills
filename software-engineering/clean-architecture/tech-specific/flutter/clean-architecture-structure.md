@@ -50,9 +50,11 @@ is the composition root. `usecase.dart` sits in the innermost
 ring but is imported only by `domain/usecases/` — `entities/` imports nothing.
 
 
-**The domain layer is pure Dart.** That is the load-bearing rule of this whole document. If a file in
-`domain/` imports `package:flutter`, `cloud_firestore`, `firebase_auth`, any other pub package, or
-anything from `data/` or `presentation/`, the architecture is broken — not stylistically, but actually: the business rules have become un-testable without a device and un-portable off Firebase.
+**The domain layer is pure Dart.** That is the load-bearing rule of this whole document. `domain/`
+may import the Dart SDK, `package:equatable` and the three innermost `core/` files — nothing else.
+Reach for `package:flutter`, Firebase, another pub package, or anything in `data/` or
+`presentation/`, and the architecture is broken — not stylistically, but actually: the business rules
+have become un-testable without a device and un-portable off Firebase.
 
 ---
 
@@ -64,7 +66,8 @@ data/          ──imports──▶  domain/          ✅
 presentation/  ──imports──▶  core/            ✅  (not infrastructure/, constants/, exceptions.dart)
 data/          ──imports──▶  core/            ✅  (not constants/, config/, common/)
 domain/        ──imports──▶  core/            ✅  (failures.dart, result.dart, usecase.dart only)
-domain/        ──imports──▶  any package      ❌  (pure Dart only — not even equatable)
+domain/        ──imports──▶  equatable        ✅  (value equality only)
+domain/        ──imports──▶  other packages   ❌
 presentation/  ──imports──▶  data/            ❌  (see below)
 data/          ──imports──▶  presentation/    ❌
 ```
@@ -152,7 +155,7 @@ lib/
 
 | Layer | Can depend on | Cannot depend on |
 | --- | --- | --- |
-| **domain** | `core/` — `failures.dart`, `result.dart`, `usecase.dart` only | data, presentation, Flutter SDK, any pub package |
+| **domain** | `core/` — `failures.dart`, `result.dart`, `usecase.dart` only; `package:equatable` | data, presentation, Flutter SDK, any other pub package |
 | **data** | domain; `core/` — not `constants/`, `config/`, `common/` | presentation |
 | **presentation** | domain (via BLoC); `core/` — not `infrastructure/`, `constants/`, `exceptions.dart` | data directly |
 
@@ -240,7 +243,8 @@ final class NoParams
 #### `features/<feature>/domain/entities/`
 
 Business nouns and their invariants. Pure Dart. Owned by exactly one feature.
-No `flutter`, no pub packages, no JSON, no `.g.dart`. `==` and `hashCode` are written by hand. Derived rules live on the entity — `Booking.isCancellable`,
+No `flutter`, no JSON, no `.g.dart`, no pub package but `equatable` — entities extend `Equatable`
+and list their stored fields in `props`. Derived rules live on the entity — `Booking.isCancellable`,
 `Money.operator +` — never in a service class.
 
 ```dart
@@ -493,12 +497,14 @@ members that carry the layering. This is the reference shape; new features copy 
 
 ### `features/orders/domain/entities/order.dart`
 
-Pure Dart, with no package imports at all — value equality is written by hand.
+Pure Dart; `equatable` supplies value equality.
 
 ```dart
+import 'package:equatable/equatable.dart';
+
 enum OrderStatus { placed, paid, shipped, delivered, cancelled }
 
-class Order {   // not `final`: OrderModel extends it
+class Order extends Equatable {   // not `final`: OrderModel extends it
   final String id, reference;
   final OrderStatus status;
   final DateTime placedAt;
@@ -507,6 +513,9 @@ class Order {   // not `final`: OrderModel extends it
 
   Money get total;         // enterprise business rule: the total is derived, never stored
   bool get isCancellable;  // placed or paid, and not yet shipped
+
+  @override
+  List<Object?> get props => [id, reference, status, placedAt, lines, trackingNumber];
 }
 ```
 
@@ -531,6 +540,8 @@ abstract interface class OrderRepository {
 ### `core/usecases/usecase.dart`
 
 ```dart
+import 'package:equatable/equatable.dart';
+
 abstract interface class UseCase<Type, Params> {
   Future<Result<Type>> call(Params params);
 }
@@ -542,14 +553,11 @@ abstract interface class StreamUseCase<Type, Params> {
 }
 
 /// For use cases that take no arguments: `await signOut(NoParams())`.
-final class NoParams {
+final class NoParams extends Equatable {
   const NoParams();
 
   @override
-  bool operator ==(Object other) => other is NoParams;
-
-  @override
-  int get hashCode => 0;
+  List<Object?> get props => const [];
 }
 ```
 

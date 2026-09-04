@@ -53,7 +53,8 @@ data/          ──imports──▶  domain/          ✅
 presentation/  ──imports──▶  core/            ✅  (not infrastructure/, constants/, exceptions.dart)
 data/          ──imports──▶  core/            ✅  (not constants/, config/, common/)
 domain/        ──imports──▶  core/            ✅  (failures.dart, result.dart, usecase.dart only)
-domain/        ──imports──▶  any package      ❌  (pure Dart only — not even equatable)
+domain/        ──imports──▶  equatable        ✅  (value equality only)
+domain/        ──imports──▶  other packages   ❌
 presentation/  ──imports──▶  data/            ❌  (see below)
 data/          ──imports──▶  presentation/    ❌
 ```
@@ -130,7 +131,7 @@ lib/
 
 | Layer | Can depend on | Cannot depend on |
 | --- | --- | --- |
-| **domain** | `core/` — `failures.dart`, `result.dart`, `usecase.dart` only | data, presentation, Flutter SDK, any pub package |
+| **domain** | `core/` — `failures.dart`, `result.dart`, `usecase.dart` only; `package:equatable` | data, presentation, Flutter SDK, any other pub package |
 | **data** | domain; `core/` — not `constants/`, `config/`, `common/` | presentation |
 | **presentation** | domain (via BLoC); `core/` — not `infrastructure/`, `constants/`, `exceptions.dart` | data directly |
 
@@ -179,12 +180,14 @@ members that carry the layering. This is the reference shape; new features copy 
 
 ### `features/orders/domain/entities/order.dart`
 
-Pure Dart, with no package imports at all — value equality is written by hand.
+Pure Dart; `equatable` supplies value equality.
 
 ```dart
+import 'package:equatable/equatable.dart';
+
 enum OrderStatus { placed, paid, shipped, delivered, cancelled }
 
-class Order {   // not `final`: OrderModel extends it
+class Order extends Equatable {   // not `final`: OrderModel extends it
   final String id, reference;
   final OrderStatus status;
   final DateTime placedAt;
@@ -193,6 +196,9 @@ class Order {   // not `final`: OrderModel extends it
 
   Money get total;         // enterprise business rule: the total is derived, never stored
   bool get isCancellable;  // placed or paid, and not yet shipped
+
+  @override
+  List<Object?> get props => [id, reference, status, placedAt, lines, trackingNumber];
 }
 ```
 
@@ -217,6 +223,8 @@ abstract interface class OrderRepository {
 ### `core/usecases/usecase.dart`
 
 ```dart
+import 'package:equatable/equatable.dart';
+
 abstract interface class UseCase<Type, Params> {
   Future<Result<Type>> call(Params params);
 }
@@ -228,14 +236,11 @@ abstract interface class StreamUseCase<Type, Params> {
 }
 
 /// For use cases that take no arguments: `await signOut(NoParams())`.
-final class NoParams {
+final class NoParams extends Equatable {
   const NoParams();
 
   @override
-  bool operator ==(Object other) => other is NoParams;
-
-  @override
-  int get hashCode => 0;
+  List<Object?> get props => const [];
 }
 ```
 
