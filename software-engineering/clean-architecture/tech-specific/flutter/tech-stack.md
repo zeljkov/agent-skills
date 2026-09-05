@@ -15,6 +15,7 @@ Tech Stack & Guidelines
 | Backend | Firebase (Firestore + Auth) | Confined entirely behind data sources |
 | Networking | `http` + `connectivity_plus` | Firebase covers the app's own data; plain HTTP is for the few third-party endpoints. Both sit behind an interface in `core/infrastructure/` |
 | Routing | `go_router` | Declarative, deep-link capable; routes live in `core/config/router/` |
+| Localization | `easy_localization` (+ `flutter_localizations`, `intl`) | JSON catalogues under `assets/translations/`; typed keys generated into `core/config/translations/locale_keys.g.dart`. Runtime switching via `context.setLocale`, persisted by `saveLocale`. `flutter_localizations` covers Material/Cupertino's own strings; `intl` covers date and number formatting. `.tr()` is called in `pages/` and `widgets/` only — a BLoC emits a key |
 | Code generation | `freezed` + `flutter_gen` via `build_runner` | Freezed writes the sealed BLoC event/state unions in `presentation/`; `flutter_gen` types the asset and font references. Never in `domain/` — entities get equality from `equatable` |
 
 ---

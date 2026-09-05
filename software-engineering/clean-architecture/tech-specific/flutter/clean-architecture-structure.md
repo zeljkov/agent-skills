@@ -102,7 +102,7 @@ lib/
 │   ├── config/
 │   │   ├── router/app_router.dart     # GoRouter setup + route paths
 │   │   ├── theme/app_theme.dart       # Light & dark Material 3 theme + design tokens
-│   │   └── translations/              # l10n arb files + generated locale keys
+│   │   └── translations/              # generated locale keys (catalogues in assets/translations/)
 │   ├── constants/
 │   │   ├── api_urls.dart
 │   │   ├── firestore_collections.dart # collection names — injected, never imported by data/
@@ -453,8 +453,8 @@ final appRouter = GoRouter(...) / class AppRoutes                          // co
 class AppBlocObserver                                                      // bootstrap.dart
 class ApiUrls / class Env / class FeatureFlags                             // core/constants/
 
-// l10n arb files → generated locale keys under core/config/translations/
-// context.l10n.insufficientFunds   ← strings chosen here, never in the domain
+// l10n JSON catalogues (assets/translations/) → generated keys under core/config/translations/
+// LocaleKeys.insufficientFunds.tr()   ← strings chosen here, never in the domain
 ```
 
 `core/constants/` is the outermost ring, so nothing inward reads it. A data source that

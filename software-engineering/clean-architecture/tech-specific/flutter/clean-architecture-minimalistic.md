@@ -78,7 +78,7 @@ lib/
 │   ├── config/
 │   │   ├── router/app_router.dart     # GoRouter setup + route paths
 │   │   ├── theme/app_theme.dart       # Light & dark Material 3 theme + design tokens
-│   │   └── translations/              # l10n arb files + generated locale keys
+│   │   └── translations/              # generated locale keys (catalogues in assets/translations/)
 │   ├── constants/
 │   │   ├── api_urls.dart
 │   │   ├── firestore_collections.dart # collection names — injected, never imported by data/
