@@ -542,14 +542,14 @@ abstract interface class OrderRepository {
 ```dart
 import 'package:equatable/equatable.dart';
 
-abstract interface class UseCase<Type, Params> {
-  Future<Result<Type>> call(Params params);
+abstract interface class UseCase<T, Params> {
+  Future<Result<T>> call(Params params);
 }
 
 /// The same contract for a continuous read. A repository stream is never handed to a
 /// BLoC directly — it reaches one through a `StreamUseCase`.
-abstract interface class StreamUseCase<Type, Params> {
-  Stream<Result<Type>> call(Params params);
+abstract interface class StreamUseCase<T, Params> {
+  Stream<Result<T>> call(Params params);
 }
 
 /// For use cases that take no arguments: `await signOut(NoParams())`.
