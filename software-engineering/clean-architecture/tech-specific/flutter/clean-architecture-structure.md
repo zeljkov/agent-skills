@@ -34,8 +34,8 @@ root imports every layer; `app_router.dart` reaches feature code too, but `prese
 | | `core/common/widgets/` | Generic views — `AppButton`, `AppInput`. No domain import, no bloc. |
 | **Frameworks & Drivers** (outermost) | `pubspec.yaml` dependencies | `http`, Firebase, Flutter, get_it. Reached only through an adapter. |
 | | `core/config/theme/` | Material 3 theme and the design tokens. Framework configuration, not an adapter. Never read by `domain/` or `data/`. |
-| | `core/constants/` | `api_urls.dart`, `firestore_collections.dart`, `env.dart`. Read **only** by the composition root, which injects the values inward. |
-| **Main** (composition root) | `main_*.dart` | ~20-line entrypoint per flavor. Builds the environment, initialises Firebase, calls `bootstrap()`. |
+| | `core/constants/` | `api_urls.dart`, `firestore_collections.dart`, `environment.dart`. Read **only** by the composition root, which injects the values inward. |
+| **Main** (composition root) | `main_*.dart` | ~20-line entrypoint per environment. Builds the `Environment`, initialises Firebase, calls `bootstrap()`. |
 | | `bootstrap.dart` | Shared startup: registers dependencies, runs `MyApp`. |
 | | `service_locator.dart` | The get_it instance, at the root of `lib/` beside `bootstrap.dart`. Calls one `register*Module()` per feature. |
 | | `features/<name>/<name>_module.dart` | That feature's registrations, deleted with the feature. Part of the composition root, which is the only code allowed to import every layer. |
@@ -91,7 +91,7 @@ Feature-first: features are top-level, layers nest inside them.
 
 ```
 lib/
-├── main_dev.dart                      # flavor entrypoint → bootstrap()
+├── main_dev.dart                      # environment entrypoint → bootstrap()
 ├── main_prod.dart
 ├── bootstrap.dart                     # shared startup: DI + runApp
 ├── service_locator.dart               # the get_it instance + setup entrypoint
@@ -106,7 +106,7 @@ lib/
 │   ├── constants/
 │   │   ├── api_urls.dart
 │   │   ├── firestore_collections.dart # collection names — injected, never imported by data/
-│   │   └── env.dart                   # flavors, base URLs, feature flags
+│   │   └── environment.dart           # Environment.dev / .prod, base URLs, feature flags
 │   ├── error/
 │   │   ├── failures.dart              # Domain-layer failures (Result) — innermost ring
 │   │   └── exceptions.dart            # Data-layer exceptions — outermost ring, data/ only
@@ -442,7 +442,7 @@ theme tokens and the generated locale keys from a widget is a same-ring import, 
 | `core/config/router/` | feature `presentation/pages/` | `app_router.dart` — GoRouter, route paths, guards. Composes; no rules. |
 | `core/config/theme/` | Flutter | `app_theme.dart` — Material 3 light & dark, plus the `AppColors` / `AppSpacing` / `AppTextStyles` tokens. Read by `bootstrap.dart` and by `pages/` / `widgets/` / `core/common/widgets/` — the only feature code on this ring. Never by `bloc/`, `domain/` or `data/`. |
 | `core/config/translations/` | Flutter | Generated locale keys. Read by `pages/` / `widgets/` on the same ring; strings are chosen there, never in `bloc/` or the domain. |
-| `core/constants/` | nothing | `api_urls.dart`, `firestore_collections.dart`, `env.dart`, flags. Read only by the composition root — never by `data/`. No secrets in git. |
+| `core/constants/` | nothing | `api_urls.dart`, `firestore_collections.dart`, `environment.dart`, flags. Read only by the composition root — never by `data/`. No secrets in git. |
 | `service_locator.dart`, `features/<name>/<name>_module.dart` | everything (it composes) | The get_it instance at the root of `lib/`, plus one module per feature living in that feature. |
 
 #### `core/config/`, `core/constants/`
@@ -451,7 +451,7 @@ theme tokens and the generated locale keys from a widget is a same-ring import, 
 class AppTheme / class AppColors / class AppSpacing / class AppTextStyles  // core/config/theme/
 final appRouter = GoRouter(...) / class AppRoutes                          // core/config/router/
 class AppBlocObserver                                                      // bootstrap.dart
-class ApiUrls / class Env / class FeatureFlags                             // core/constants/
+class ApiUrls / class Environment / class FeatureFlags                     // core/constants/
 
 // l10n JSON catalogues (assets/translations/) → generated keys under core/config/translations/
 // LocaleKeys.insufficientFunds.tr()   ← strings chosen here, never in the domain
@@ -459,7 +459,7 @@ class ApiUrls / class Env / class FeatureFlags                             // co
 
 `core/constants/` is the outermost ring, so nothing inward reads it. A data source that
 needs a base URL, and `HttpApiClient` itself, receive it as a constructor argument that the
-injection module supplies from `ApiUrls` / `Env`. `data/` importing `api_urls.dart` is a
+injection module supplies from `ApiUrls` / `Environment`. `data/` importing `api_urls.dart` is a
 source dependency pointing outward — the Dependency Rule violation, in miniature — and the
 fix is always injection, never a second copy of the constant.
 
@@ -473,13 +473,13 @@ under `core/config/` or `core/constants/` may reach into a feature.
 ### 6. Main — the composition root
 
 ```dart
-// main_prod.dart          → ensureInitialized, Firebase.initializeApp, bootstrap(Env.prod)
+// main_prod.dart          → ensureInitialized, Firebase.initializeApp, bootstrap(Environment.prod)
 // bootstrap.dart          → configureDependencies, runApp
 // service_locator.dart    → final serviceLocator = GetIt.instance; calls one register*Module() per feature
 // features/auth/auth_module.dart
 //                         → registerFactory(AuthBloc), registerLazySingleton for use cases,
 //                           repository (bound to its interface) and datasources.
-//                           Reads ApiUrls / Env here and passes the values in as arguments —
+//                           Reads ApiUrls / Environment here and passes the values in as arguments —
 //                           this is the only ring allowed to name core/constants/.
 ```
 
