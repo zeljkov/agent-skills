@@ -2,6 +2,8 @@
 
 General Clean Architecture principles (the concentric circles, the Dependency Rule, etc) come from the `clean-architecture` skill. This guide holds everything technology-shaped — framework, folder layout, the contents, naming, package imports, error handling, and a vertical slice — and **extends the skill by specifying how each of those principles takes concrete form in Dart and Flutter project**.
 
+One exception: the `flutter-apply-architecture-best-practices` skill does not apply here — it is Flutter's UI/Logic/Data layering with MVVM view models, a different decomposition end to end.
+
 Read it before planning or writing any feature code.
 
 ## Clean Architecture backbone
@@ -34,14 +36,21 @@ root imports every layer; `app_router.dart` reaches feature code too, but `prese
 | | `core/common/widgets/` | Generic views — `AppButton`, `AppInput`. No domain import, no bloc. |
 | **Frameworks & Drivers** (outermost) | `pubspec.yaml` dependencies | `http`, Firebase, Flutter, get_it. Reached only through an adapter. |
 | | `core/config/theme/` | Material 3 theme and the design tokens. Framework configuration, not an adapter. Never read by `domain/` or `data/`. |
-| | `core/constants/` | `api_urls.dart`, `firestore_collections.dart`, `env.dart`. Read **only** by the composition root, which injects the values inward. |
-| **Main** (composition root) | `main_*.dart` | ~20-line entrypoint per flavor. Builds the environment, initialises Firebase, calls `bootstrap()`. |
+| | `core/constants/` | `api_urls.dart`, `firestore_collections.dart`, `environment.dart`. Read **only** by the composition root, which injects the values inward. |
+| **Main** (composition root) | `main_*.dart` | ~20-line entrypoint per environment. Builds the `Environment`, initialises Firebase, calls `bootstrap()`. |
 | | `bootstrap.dart` | Shared startup: registers dependencies, runs `MyApp`. |
 | | `service_locator.dart` | The get_it instance, at the root of `lib/` beside `bootstrap.dart`. Calls one `register*Module()` per feature. |
 | | `features/<name>/<name>_module.dart` | That feature's registrations, deleted with the feature. Part of the composition root, which is the only code allowed to import every layer. |
 | | `core/config/router/app_router.dart` | GoRouter setup and route paths. Imports feature `presentation/pages/` and nothing deeper — never `domain/` or `data/`. |
 | **Cross-cutting** | `test/` | Mirrors `lib/` one for one. |
 | | `analysis_options.yaml` + import lint | Enforces the arrows mechanically. |
+
+`core/` is not a ring — read the row, not the directory name: `core/error/failures.dart`,
+`core/utils/result.dart` and `core/usecases/usecase.dart` are innermost; `core/error/exceptions.dart`
+and `core/infrastructure/` are outermost; `core/config/router/` is the composition root.
+
+**The domain layer is pure Dart.** `domain/` may import the Dart SDK, `package:equatable` and those
+three innermost `core/` files — nothing else.
 
 ---
 
@@ -59,6 +68,11 @@ presentation/  ──imports──▶  data/            ❌  (see below)
 data/          ──imports──▶  presentation/    ❌
 ```
 
+`main_*.dart`, `bootstrap.dart`, `service_locator.dart` and the per-feature `*_module.dart` files
+import every layer — they are the composition root, the outermost ring.
+`core/config/router/app_router.dart` imports feature `presentation/pages/` and nothing else in
+`core/` may. `serviceLocator` is read in `presentation/bloc_container/` and nowhere else.
+
 ---
 
 ## Clean Architecture directory structure
@@ -67,7 +81,7 @@ Feature-first: features are top-level, layers nest inside them.
 
 ```
 lib/
-├── main_dev.dart                      # flavor entrypoint → bootstrap()
+├── main_dev.dart                      # environment entrypoint → bootstrap()
 ├── main_prod.dart
 ├── bootstrap.dart                     # shared startup: DI + runApp
 ├── service_locator.dart               # the get_it instance + setup entrypoint
@@ -82,7 +96,7 @@ lib/
 │   ├── constants/
 │   │   ├── api_urls.dart
 │   │   ├── firestore_collections.dart # collection names — injected, never imported by data/
-│   │   └── env.dart                   # flavors, base URLs, feature flags
+│   │   └── environment.dart           # Environment.dev / .prod, base URLs, feature flags
 │   ├── error/
 │   │   ├── failures.dart              # Domain-layer failures (Result) — innermost ring
 │   │   └── exceptions.dart            # Data-layer exceptions — outermost ring, data/ only
@@ -171,6 +185,11 @@ lib/features/orders/
 Adding the feature to the app is one `registerOrdersModule()` line in `service_locator.dart`.
 That's it — and deleting the feature is deleting this folder and that line.
 
+**An environment is not a flavor.** `Environment` is a runtime value the entrypoint picks and passes
+inward — `flutter run -t lib/main_dev.dart` is the whole mechanism. Add a flavor only when the
+*build* must differ: a distinct bundle id or app name, or a per-environment `google-services.json`
+and `GoogleService-Info.plist`. Then compose the two — `flutter run --flavor dev -t lib/main_dev.dart`.
+
 ---
 
 ## Implementation vertical slice
@@ -225,14 +244,14 @@ abstract interface class OrderRepository {
 ```dart
 import 'package:equatable/equatable.dart';
 
-abstract interface class UseCase<Type, Params> {
-  Future<Result<Type>> call(Params params);
+abstract interface class UseCase<T, Params> {
+  Future<Result<T>> call(Params params);
 }
 
 /// The same contract for a continuous read. A repository stream is never handed to a
 /// BLoC directly — it reaches one through a `StreamUseCase`.
-abstract interface class StreamUseCase<Type, Params> {
-  Stream<Result<Type>> call(Params params);
+abstract interface class StreamUseCase<T, Params> {
+  Stream<Result<T>> call(Params params);
 }
 
 /// For use cases that take no arguments: `await signOut(NoParams())`.
@@ -422,3 +441,10 @@ class OrderListLayout extends StatelessWidget {
   // loaded-empty → placeholder, loaded → ListView of OrderCard, failure → message.
 }
 ```
+
+---
+
+## Package imports
+
+Within a feature, relative imports are fine and keep the slice portable. Across features and into
+`core/`, always use `package:<app-name>/...` — for the crossings the Dependency Rule allows. Never reach into another feature with `../../`.
