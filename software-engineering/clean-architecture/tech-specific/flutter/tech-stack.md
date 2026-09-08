@@ -56,3 +56,33 @@ sentence; the bloc maps it to a getter name and the page resolves it. A shared w
 means a template key without a description fails generation — then add the translation to `app_en.arb`
 and run `flutter pub get`.
 
+---
+
+## Agent tooling
+
+The `dart-flutter` plugin (`flutter/agent-plugins`) is installed: an MCP server and ~23 skills.
+
+**The toolchain goes through `dart-mcp-server`, never the shell.** `analyze_files`, `dart_format`,
+`dart_fix`, `pub`, `run_tests`, `launch_app` / `list_devices`, `hot_reload` / `hot_restart`,
+`get_runtime_errors`, `get_widget_tree`. `CLAUDE.md` → Commands carries the mapping;
+`.claude/hooks/prefer-dart-mcp.sh` blocks the shell equivalents at `PreToolUse`, with a
+`# mcp-unavailable` escape hatch.
+
+**Skills, triaged.** Read this before reaching for one, and before concluding a task needs none.
+
+| Skill | Standing here |
+| --- | --- |
+| `dart-add-unit-test`, `flutter-add-widget-test`, `flutter-add-integration-test` | **Apply.** `test/` mirrors `lib/` one for one. |
+| `dart-run-static-analysis` | **Apply**, driven through `analyze_files` / `dart_fix` rather than the shell commands it names. |
+| `dart-fix-runtime-errors`, `flutter-fix-layout-issues` | **Apply** as written — both are MCP-driven already. |
+| `dart-collect-coverage`, `dart-resolve-package-conflicts` | **Apply.** `custom_lint` and `freezed` cannot coexist here (`pubspec.yaml`). |
+| `flutter-build-responsive-layout`, `flutter-add-widget-preview`, `dart-write-documentation`, `dart-use-pattern-matching` | **Apply.** The exhaustive `switch` over `Ok` / `Err` is the house idiom. |
+| `dart-generate-test-mocks` | **Apply only after a decision.** It brings `mockito` + `build_runner`; the architecture guide assumes hand-written fakes against the abstract data source. Pick one and record it here before the first test. |
+| `flutter-setup-localization` | **Governs**, with the two departures recorded above. |
+| `flutter-setup-declarative-routing` | **Reference only.** `go_router` is already configured in `core/config/router/`; use the skill for mechanics, never to restructure what exists. |
+| `flutter-implement-json-serialization` | **Adapted.** Serialisation is `fromMap` / `toMap` against Firestore, lives in `data/models/`, and the entity never carries it. Take the mechanics, not the placement. |
+| `flutter-use-http-package` | **Adapted.** `http` is reached only behind an interface in `core/infrastructure/`, never from a bloc, page or use case. |
+| `flutter-apply-architecture-best-practices` | **Overruled.** Flutter's UI/Logic/Data layering with MVVM view models is a different decomposition end to end; `clean-architecture-structure.md` wins. |
+| `dart-use-primary-constructors` | **Not adopted.** The codebase declares constructors first and `final` fields after, consistently. Do not mix syntaxes mid-project. |
+| `dart-migrate-to-checks-package` | **Deferred.** No test suite to migrate; revisit if one is written against `package:matcher`. |
+| `dart-build-cli-app`, `dart-setup-ffi-assets`, `dart-use-ffigen` | **Not applicable.** No native code; `tool/check_architecture.dart` is a zero-dependency script. |
