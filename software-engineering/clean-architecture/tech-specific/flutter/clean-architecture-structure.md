@@ -488,6 +488,14 @@ The composition root is the only code allowed to import every layer, because onl
 knows which implementation satisfies which contract. Keep **one module per feature** so
 deleting a feature means deleting its module and one line here.
 
+**An environment is not a flavor.** `Environment` is a runtime value the entrypoint picks and
+passes inward, so one entrypoint per environment needs no Gradle `productFlavors` and no extra
+Xcode scheme — `flutter run -t lib/main_dev.dart` is the whole mechanism. Add a real flavor only
+when the *build* must differ: a distinct bundle id or app name, or a separate `google-services.json`
+and `GoogleService-Info.plist` per environment. Then the two compose — `flutter run --flavor dev
+-t lib/main_dev.dart` — and the flavor selects the build while `Environment` still carries the
+runtime values.
+
 ---
 
 ## Implementation vertical slice
