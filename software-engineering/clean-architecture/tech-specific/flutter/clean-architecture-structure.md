@@ -2,6 +2,8 @@
 
 General Clean Architecture principles (the concentric circles, the Dependency Rule, etc) come from the `clean-architecture` skill. This guide holds everything technology-shaped — framework, folder layout, the contents, naming, package imports, error handling, and a vertical slice — and **extends the skill by specifying how each of those principles takes concrete form in Dart and Flutter project**.
 
+One exception: the `flutter-apply-architecture-best-practices` skill does not apply here — it is Flutter's UI/Logic/Data layering with MVVM view models, a different decomposition end to end.
+
 Read it before planning or writing any feature code.
 
 ## Clean Architecture backbone
