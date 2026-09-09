@@ -36,6 +36,7 @@ root imports every layer; `app_router.dart` reaches feature code too, but `prese
 | | `core/common/widgets/` | Generic views — `AppButton`, `AppInput`. No domain import, no bloc. |
 | **Frameworks & Drivers** (outermost) | `pubspec.yaml` dependencies | `http`, Firebase, Flutter, get_it. Reached only through an adapter. |
 | | `core/config/theme/` | Material 3 theme and the design tokens. Framework configuration, not an adapter. Never read by `domain/` or `data/`. |
+| | `core/config/flutter_gen/` | `flutter_gen` output — typed asset and font references. Generated, never hand-edited; read on the outermost ring only (`app_router.dart`, `pages/`, `widgets/`). |
 | | `core/constants/` | `api_urls.dart`, `firestore_collections.dart`, `environment.dart`. Read **only** by the composition root, which injects the values inward. |
 | **Main** (composition root) | `main_*.dart` | ~20-line entrypoint per environment. Builds the `Environment`, initialises Firebase, calls `bootstrap()`. |
 | | `bootstrap.dart` | Shared startup: registers dependencies, runs `MyApp`. |
@@ -90,6 +91,7 @@ lib/
 │   │   ├── pages/                     # NotFoundPage, etc.
 │   │   └── widgets/                   # AppButton, AppInput
 │   ├── config/
+│   │   ├── flutter_gen/assets.gen.dart # generated asset & font references — never hand-edited
 │   │   ├── router/app_router.dart     # GoRouter setup + route paths
 │   │   ├── theme/app_theme.dart       # Light & dark Material 3 theme + design tokens
 │   │   └── translations/              # generated locale keys (catalogues in assets/translations/)
