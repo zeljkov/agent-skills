@@ -56,6 +56,10 @@ sentence; the bloc maps it to a getter name and the page resolves it. A shared w
 means a template key without a description fails generation — then add the translation to `app_en.arb`
 and run `flutter pub get`.
 
+**A key missing from `app_en.arb` renders in Serbian.** `gen-l10n` fills it from the template and only
+warns; `required-resource-attributes` guards the template alone. `untranslated-messages-file` writes that
+warning to `lib/l10n/untranslated_messages.txt` — gitignored, and `{}` while the catalogues match.
+
 ---
 
 ## Agent tooling
@@ -73,16 +77,16 @@ The `dart-flutter` plugin (`flutter/agent-plugins`) is installed: an MCP server 
 | Skill | Local standing |
 | --- | --- |
 | `dart-add-unit-test`, `flutter-add-widget-test`, `flutter-add-integration-test` | **Apply only when the user has asked for tests.** `test/` mirrors `lib/` one for one. |
-| `dart-run-static-analysis` | **Applies**, driven through `analyze_files` / `dart_fix` rather than the shell commands it names. `analysis_options.yaml` carries its three strict type modes and its generated-file `exclude:` — the exclude list is kept identical to `_isGenerated` in `tool/check_architecture.dart`. |
+| `dart-run-static-analysis` | **Applied**, driven through `analyze_files` / `dart_fix` rather than the shell commands it names. `analysis_options.yaml` carries its three strict type modes and its generated-file `exclude:` (R25, R27) — the exclude list is kept identical to `_isGenerated` in `tool/check_architecture.dart`. |
 | `dart-fix-runtime-errors`, `flutter-fix-layout-issues` | **Apply** as written — both are MCP-driven already. |
 | `dart-collect-coverage`, `dart-resolve-package-conflicts` | **Apply.** `custom_lint` and `freezed` cannot coexist here (`pubspec.yaml`). |
-| `flutter-build-responsive-layout` | **Applies to every view.** `AppBreakpoints` in `core/config/theme/app_spacing.dart` is the token; views constrain to `readableContentWidth`. Layout decisions come from the constraints a widget is given — never from the platform, the device class or the orientation. |
-| `flutter-add-widget-preview` | **Applies.** `lib/core/common/previews.dart` previews the shared kit in both brightnesses against the real `AppTheme`; `flutter widget-preview start` runs it. A feature's own previews go beside its widgets. The skill's example is stale on one point: `PreviewBuilder` exposes `build()`, not `toPreview()`. |
-| `dart-write-documentation` | **Apply.** `comment_references: true` makes an unresolvable `[identifier]` in a doc comment an analyzer finding. |
+| `flutter-build-responsive-layout` | **Applied to the foundation, and applies to every feature.** `AppBreakpoints` in `core/config/theme/app_spacing.dart` is the token; the shared views constrain to `readableContentWidth` (R28). Layout decisions come from the constraints a widget is given — never from the platform, the device class or the orientation. |
+| `flutter-add-widget-preview` | **Applied.** `lib/core/common/previews.dart` previews the shared kit in both brightnesses against the real `AppTheme` (R29); `flutter widget-preview start` runs it. A feature's own previews go beside its widgets. The skill's example is stale on one point: `PreviewBuilder` exposes `build()`, not `toPreview()`. |
+| `dart-write-documentation` | **Apply.** `comment_references: true` makes an unresolvable `[identifier]` in a doc comment an analyzer finding (R26). |
 | `dart-use-pattern-matching` | **Apply.** The exhaustive `switch` over `Ok` / `Err` is the house idiom. |
 | `dart-generate-test-mocks` | **Apply only after a decision.** It brings `mockito` + `build_runner`; the architecture guide assumes hand-written fakes against the abstract data source. Pick one and record it here before the first test. |
 | `flutter-setup-localization` | **Governs**, with the two departures recorded above. |
-| `flutter-setup-declarative-routing` | **Reference only.** `go_router` is already configured in `core/config/router/`; use the skill for mechanics, never to restructure what exists. Its second workflow, platform deep linking, is **deferred** — it needs a domain and a release fingerprint. |
+| `flutter-setup-declarative-routing` | **Reference only.** `go_router` is already configured in `core/config/router/`; use the skill for mechanics, never to restructure what exists. Its second workflow, platform deep linking, is **deferred** — it needs a domain and a release fingerprint (O6, blocked on O4). |
 | `flutter-implement-json-serialization` | **Adapted.** Serialisation is `fromMap` / `toMap` against Firestore, lives in `data/models/`, and the entity never carries it. Take the mechanics, not the placement. |
 | `flutter-use-http-package` | **Adapted.** `http` is reached only behind an interface in `core/infrastructure/`, never from a bloc, page or use case. |
 | `flutter-apply-architecture-best-practices` | **Overruled.** Flutter's UI/Logic/Data layering with MVVM view models is a different decomposition end to end; `clean-architecture-structure.md` wins. |
