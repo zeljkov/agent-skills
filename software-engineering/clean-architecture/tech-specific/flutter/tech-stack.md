@@ -68,18 +68,21 @@ The `dart-flutter` plugin (`flutter/agent-plugins`) is installed: an MCP server 
 `.claude/hooks/prefer-dart-mcp.sh` blocks the shell equivalents at `PreToolUse`, with a
 `# mcp-unavailable` escape hatch.
 
-**Skills, triaged.** Read this before reaching for one, and before concluding a task needs none.
+**Skills, triaged.** Check this table on every task — both when you intend to use a skill and when you think none applies.
 
-| Skill | Standing here |
+| Skill | Local standing |
 | --- | --- |
-| `dart-add-unit-test`, `flutter-add-widget-test`, `flutter-add-integration-test` | **Apply.** `test/` mirrors `lib/` one for one. |
-| `dart-run-static-analysis` | **Apply**, driven through `analyze_files` / `dart_fix` rather than the shell commands it names. |
+| `dart-add-unit-test`, `flutter-add-widget-test`, `flutter-add-integration-test` | **Apply only when the user has asked for tests.** `test/` mirrors `lib/` one for one. |
+| `dart-run-static-analysis` | **Applies**, driven through `analyze_files` / `dart_fix` rather than the shell commands it names. `analysis_options.yaml` carries its three strict type modes and its generated-file `exclude:` — the exclude list is kept identical to `_isGenerated` in `tool/check_architecture.dart`. |
 | `dart-fix-runtime-errors`, `flutter-fix-layout-issues` | **Apply** as written — both are MCP-driven already. |
 | `dart-collect-coverage`, `dart-resolve-package-conflicts` | **Apply.** `custom_lint` and `freezed` cannot coexist here (`pubspec.yaml`). |
-| `flutter-build-responsive-layout`, `flutter-add-widget-preview`, `dart-write-documentation`, `dart-use-pattern-matching` | **Apply.** The exhaustive `switch` over `Ok` / `Err` is the house idiom. |
+| `flutter-build-responsive-layout` | **Applies to every view.** `AppBreakpoints` in `core/config/theme/app_spacing.dart` is the token; views constrain to `readableContentWidth`. Layout decisions come from the constraints a widget is given — never from the platform, the device class or the orientation. |
+| `flutter-add-widget-preview` | **Applies.** `lib/core/common/previews.dart` previews the shared kit in both brightnesses against the real `AppTheme`; `flutter widget-preview start` runs it. A feature's own previews go beside its widgets. The skill's example is stale on one point: `PreviewBuilder` exposes `build()`, not `toPreview()`. |
+| `dart-write-documentation` | **Apply.** `comment_references: true` makes an unresolvable `[identifier]` in a doc comment an analyzer finding. |
+| `dart-use-pattern-matching` | **Apply.** The exhaustive `switch` over `Ok` / `Err` is the house idiom. |
 | `dart-generate-test-mocks` | **Apply only after a decision.** It brings `mockito` + `build_runner`; the architecture guide assumes hand-written fakes against the abstract data source. Pick one and record it here before the first test. |
 | `flutter-setup-localization` | **Governs**, with the two departures recorded above. |
-| `flutter-setup-declarative-routing` | **Reference only.** `go_router` is already configured in `core/config/router/`; use the skill for mechanics, never to restructure what exists. |
+| `flutter-setup-declarative-routing` | **Reference only.** `go_router` is already configured in `core/config/router/`; use the skill for mechanics, never to restructure what exists. Its second workflow, platform deep linking, is **deferred** — it needs a domain and a release fingerprint. |
 | `flutter-implement-json-serialization` | **Adapted.** Serialisation is `fromMap` / `toMap` against Firestore, lives in `data/models/`, and the entity never carries it. Take the mechanics, not the placement. |
 | `flutter-use-http-package` | **Adapted.** `http` is reached only behind an interface in `core/infrastructure/`, never from a bloc, page or use case. |
 | `flutter-apply-architecture-best-practices` | **Overruled.** Flutter's UI/Logic/Data layering with MVVM view models is a different decomposition end to end; `clean-architecture-structure.md` wins. |
