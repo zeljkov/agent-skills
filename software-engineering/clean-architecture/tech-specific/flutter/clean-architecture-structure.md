@@ -83,6 +83,13 @@ per-feature `*_module.dart` files import every layer; they exist for nothing els
 table, and nothing else in `core/` may. A feature module's address inside its feature is a filing
 convenience; it does not put it in that feature's rings.
 
+Two placement invariants follow from this. **Every file directly in `lib/` is hand-written composition
+root** — `main_*.dart`, `bootstrap.dart`, `service_locator.dart`, nothing else. **Every generated file
+lives in a named folder** — `core/config/firebase_options.dart`, `core/config/flutter_gen/`,
+`lib/l10n/`, and `*.freezed.dart` beside the bloc that owns it. A generator's default output path is
+not a placement decision; `tool/check_architecture.dart` rejects the one default that would break the
+first invariant (`stray-generated`).
+
 Inside a feature, `serviceLocator` is read in `presentation/bloc_container/` and nowhere
 else. The router builds pages with plain constructor arguments; pages and widgets never
 touch `serviceLocator`.

@@ -75,6 +75,13 @@ import every layer — they are the composition root, the outermost ring.
 `core/config/router/app_router.dart` imports feature `presentation/pages/` and nothing else in
 `core/` may. `serviceLocator` is read in `presentation/bloc_container/` and nowhere else.
 
+Two placement invariants follow from this. **Every file directly in `lib/` is hand-written composition
+root** — `main_*.dart`, `bootstrap.dart`, `service_locator.dart`, nothing else. **Every generated file
+lives in a named folder** — `core/config/firebase_options.dart`, `core/config/flutter_gen/`,
+`lib/l10n/`, and `*.freezed.dart` beside the bloc that owns it. A generator's default output path is
+not a placement decision; `tool/check_architecture.dart` rejects the one default that would break the
+first invariant (`stray-generated`).
+
 ---
 
 ## Clean Architecture directory structure
