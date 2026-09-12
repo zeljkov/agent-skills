@@ -75,12 +75,9 @@ import every layer — they are the composition root, the outermost ring.
 `core/config/router/app_router.dart` imports feature `presentation/pages/` and nothing else in
 `core/` may. `serviceLocator` is read in `presentation/bloc_container/` and nowhere else.
 
-Two placement invariants follow from this. **Every file directly in `lib/` is hand-written composition
-root** — `main_*.dart`, `bootstrap.dart`, `service_locator.dart`, nothing else. **Every generated file
-lives in a named folder** — `core/config/firebase_options.dart`, `core/config/flutter_gen/`,
-`lib/l10n/`, and `*.freezed.dart` beside the bloc that owns it. A generator's default output path is
-not a placement decision; `tool/check_architecture.dart` rejects the one default that would break the
-first invariant (`stray-generated`).
+**Every file directly in `lib/` is hand-written composition root** — `main_*.dart`, `bootstrap.dart`,
+`service_locator.dart`, nothing else; `tool/check_architecture.dart` rejects a generated file there
+(`stray-generated`).
 
 ---
 
@@ -103,7 +100,7 @@ lib/
 │   │   ├── flutter_gen/assets.gen.dart # generated asset & font references — never hand-edited
 │   │   ├── router/app_router.dart     # GoRouter setup + route paths
 │   │   ├── theme/app_theme.dart       # Light & dark Material 3 theme + design tokens
-│   │   └── translations/              # generated locale keys (catalogues in assets/translations/)
+│   │   └── translations/              # supported locales + the LocaleController (catalogues in lib/l10n/)
 │   ├── constants/
 │   │   ├── api_urls.dart
 │   │   ├── firestore_collections.dart # collection names — injected, never imported by data/
@@ -120,6 +117,7 @@ lib/
 │   └── utils/
 │       └── result.dart                # sealed Result<T> — Ok | Err
 │
+├── l10n/                              # hand-written ARB catalogues + AppLocalizations generated beside them by gen-l10n
 └── features/
     └── auth/                          # One folder per feature
         ├── auth_module.dart           # this feature's get_it registrations

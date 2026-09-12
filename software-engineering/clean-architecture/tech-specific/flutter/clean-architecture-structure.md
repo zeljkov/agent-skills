@@ -83,12 +83,11 @@ per-feature `*_module.dart` files import every layer; they exist for nothing els
 table, and nothing else in `core/` may. A feature module's address inside its feature is a filing
 convenience; it does not put it in that feature's rings.
 
-Two placement invariants follow from this. **Every file directly in `lib/` is hand-written composition
-root** — `main_*.dart`, `bootstrap.dart`, `service_locator.dart`, nothing else. **Every generated file
-lives in a named folder** — `core/config/firebase_options.dart`, `core/config/flutter_gen/`,
-`lib/l10n/`, and `*.freezed.dart` beside the bloc that owns it. A generator's default output path is
-not a placement decision; `tool/check_architecture.dart` rejects the one default that would break the
-first invariant (`stray-generated`).
+**Every file directly in `lib/` is hand-written composition root** — `main_*.dart`, `bootstrap.dart`,
+`service_locator.dart`, nothing else. **Generated shared configuration lives in `core/config/`
+(`firebase_options.dart`, `flutter_gen/`); generated companions live beside the file they extend**
+(`*.freezed.dart` by its bloc, `AppLocalizations` by its ARBs in `lib/l10n/`). `tool/check_architecture.dart`
+rejects `lib/firebase_options.dart`, the one generator default that lands in neither (`stray-generated`).
 
 Inside a feature, `serviceLocator` is read in `presentation/bloc_container/` and nowhere
 else. The router builds pages with plain constructor arguments; pages and widgets never
@@ -132,6 +131,7 @@ lib/
 │   └── utils/
 │       └── result.dart                # sealed Result<T> — Ok | Err
 │
+├── l10n/                              # hand-written ARB catalogues + AppLocalizations generated beside them by gen-l10n
 └── features/
     └── auth/                          # One folder per feature
         ├── auth_module.dart           # this feature's get_it registrations
