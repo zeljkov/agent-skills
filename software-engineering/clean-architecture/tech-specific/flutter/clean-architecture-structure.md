@@ -14,7 +14,7 @@ The Clean Architecture circles collapse into three layer directories (per featur
 `domain/` imports only `core/` innermost ring (`failures.dart`, `result.dart`, `usecase.dart`) ·
 `data/` imports `domain/` + `core/` · `presentation/` imports `domain/` + `core/` but **never**
 `data/` · across features, only `presentation/` → another feature's `domain/` · only the composition
-root imports every layer; `app_router.dart` reaches feature code too, but `presentation/pages/` only.
+root imports every layer — `app_router.dart` among it, reaching feature `presentation/pages/` only.
 
 ### Clean Architecture structure summary
 
@@ -42,15 +42,14 @@ root imports every layer; `app_router.dart` reaches feature code too, but `prese
 | **Main** (composition root) | `main_*.dart` | ~20-line entrypoint per environment. Builds the `Environment`, initialises Firebase, calls `bootstrap()`. |
 | | `bootstrap.dart` | Shared startup: registers dependencies, runs `MyApp`. |
 | | `service_locator.dart` | The get_it instance, at the root of `lib/` beside `bootstrap.dart`. Calls one `register*Module()` per feature. |
+| | `app_router.dart` | GoRouter setup and route paths, at the root of `lib/` beside `service_locator.dart` — the same binding job, for pages. Imports feature `presentation/pages/` and nothing deeper — never `domain/` or `data/`. |
 | | `features/<name>/<name>_module.dart` | That feature's registrations, deleted with the feature. Part of the composition root, which is the only code allowed to import every layer. |
-| | `core/config/router/app_router.dart` | GoRouter setup and route paths. Imports feature `presentation/pages/` and nothing deeper — never `domain/` or `data/`. |
 | **Cross-cutting** | `test/` | Mirrors `lib/` one for one. |
 | | `analysis_options.yaml` + import lint | Enforces the arrows mechanically. |
 
 `core/` is not a ring. Its subdirectories sit in different rings, so read the row, not the directory
 name: `core/error/failures.dart`, `core/utils/result.dart` and `core/usecases/usecase.dart` are
-innermost; `core/error/exceptions.dart` and `core/infrastructure/` are outermost; `core/config/router/`
-is the composition root. `usecase.dart` sits in the innermost
+innermost; `core/error/exceptions.dart` and `core/infrastructure/` are outermost. `usecase.dart` sits in the innermost
 ring but is imported only by `domain/usecases/` — `entities/` imports nothing.
 
 
@@ -77,17 +76,14 @@ data/          ──imports──▶  presentation/    ❌
 ```
 
 Some files import outward, and none is an exception to the Dependency Rule — all are composition
-root, the outermost ring. `main_*.dart`, `bootstrap.dart`, `service_locator.dart` and the
-per-feature `*_module.dart` files import every layer; they exist for nothing else.
-`core/config/router/app_router.dart` imports feature `presentation/pages/` to build the route
-table, and nothing else in `core/` may. A feature module's address inside its feature is a filing
+root, the outermost ring. `main_*.dart`, `bootstrap.dart`, `service_locator.dart`, `app_router.dart` and
+the per-feature `*_module.dart` files import every layer; they exist for nothing else.
+`app_router.dart` imports feature `presentation/pages/` to build the route table; nothing under
+`core/` imports a feature. A feature module's address inside its feature is a filing
 convenience; it does not put it in that feature's rings.
 
-**Every file directly in `lib/` is hand-written composition root** — `main_*.dart`, `bootstrap.dart`,
-`service_locator.dart`, nothing else. **Generated shared configuration lives in `core/config/`
-(`firebase_options.dart`, `flutter_gen/`); generated companions live beside the file they extend**
-(`*.freezed.dart` by its bloc, `AppLocalizations` by its ARBs in `lib/l10n/`). `tool/check_architecture.dart`
-rejects `lib/firebase_options.dart`, the one generator default that lands in neither (`stray-generated`).
+**Every file directly in `lib/` is hand-written composition root** — `main_*.dart`, `bootstrap.dart`, `service_locator.dart`, `app_router.dart`, nothing else. 
+**Every generated file lives in a named folder** — `core/config/firebase_options.dart`, `core/config/flutter_gen/`, `lib/l10n/`, and `*.freezed.dart` beside the bloc that owns it. A generator's default output path is not a placement decision; `tool/check_architecture.dart` rejects the one default that would break the first invariant (`stray-generated`).
 
 Inside a feature, `serviceLocator` is read in `presentation/bloc_container/` and nowhere
 else. The router builds pages with plain constructor arguments; pages and widgets never
@@ -105,6 +101,7 @@ lib/
 ├── main_prod.dart
 ├── bootstrap.dart                     # shared startup: DI + runApp
 ├── service_locator.dart               # the get_it instance + setup entrypoint
+├── app_router.dart                    # GoRouter setup + route paths
 ├── core/                              # Shared across all features
 │   ├── common/
 │   │   ├── pages/                     # NotFoundPage, etc.
@@ -112,7 +109,6 @@ lib/
 │   ├── config/
 │   │   ├── firebase_options.dart      # generated by `flutterfire configure --out=…` — never hand-edited
 │   │   ├── flutter_gen/assets.gen.dart # generated asset & font references — never hand-edited
-│   │   ├── router/app_router.dart     # GoRouter setup + route paths
 │   │   ├── theme/app_theme.dart       # Light & dark Material 3 theme + design tokens
 │   │   └── translations/              # supported locales + the LocaleController (catalogues in lib/l10n/)
 │   ├── constants/
@@ -131,7 +127,6 @@ lib/
 │   └── utils/
 │       └── result.dart                # sealed Result<T> — Ok | Err
 │
-├── l10n/                              # hand-written ARB catalogues + AppLocalizations generated beside them by gen-l10n
 └── features/
     └── auth/                          # One folder per feature
         ├── auth_module.dart           # this feature's get_it registrations
@@ -186,9 +181,8 @@ Something belongs in `core/` when it carries **zero business meaning** and is ei
 or more features, or (b) app-wide with no feature of its own. Admission says only that a thing is
 shared; it never says which ring it lands in — file it by its row in the summary table:
 `failures.dart`, `result.dart` and `usecase.dart` are the innermost type contract every domain layer
-is written in; `exceptions.dart` and `infrastructure/` are outermost; `config/router/` is the
-composition root; `config/theme/`, `config/translations/` and `constants/` are framework
-configuration.
+is written in; `exceptions.dart` and `infrastructure/` are outermost; `config/theme/`,
+`config/translations/` and `constants/` are framework configuration.
 
 Do **not** put a thing in `core/` because it might be shared later. Move it there on the second use,
 not in anticipation of one. A `core/` that accumulates one-feature helpers becomes the junk drawer
@@ -452,19 +446,19 @@ theme tokens and the generated locale keys from a widget is a same-ring import, 
 | Folder | May import | The rule that keeps it honest |
 | --- | --- | --- |
 | `pubspec.yaml` dependencies | — | `http`, Firebase, Flutter, get_it. Not authored here; reached only through an adapter. |
-| `core/config/router/` | feature `presentation/pages/` | `app_router.dart` — GoRouter, route paths, guards. Composes; no rules. |
 | `core/config/theme/` | Flutter | `app_theme.dart` — Material 3 light & dark, plus the `AppColors` / `AppSpacing` / `AppTextStyles` tokens. Read by `bootstrap.dart` and by `pages/` / `widgets/` / `core/common/widgets/` — the only feature code on this ring. Never by `bloc/`, `domain/` or `data/`. |
 | `core/config/flutter_gen/` | Flutter | `assets.gen.dart` — written by `flutter_gen_runner` into the path `pubspec.yaml` names, and regenerated by `build_runner`, never edited. Read where a widget or the router names an asset; never by `bloc/`, `domain/` or `data/`. |
 | `core/config/firebase_options.dart` | Flutter, `firebase_core` | `firebase_options.dart` — `DefaultFirebaseOptions`, written by `flutterfire configure --out=lib/core/config/firebase_options.dart`, never edited. Framework configuration for the Firebase SDK, consumed once by `main_*.dart` in `Firebase.initializeApp` before `bootstrap()` runs. Nothing else imports it. The CLI's default path is `lib/firebase_options.dart`; a copy there is stale and `tool/check_architecture.dart` rejects it (`stray-generated`). |
 | `core/config/translations/` | Flutter, `shared_preferences` | The supported-locale list and the `LocaleController` that picks and persists one. The strings themselves are generated by `flutter gen-l10n` into `lib/l10n/`, read as `AppLocalizations.of(context)` by `pages/` / `widgets/` on the same ring — never in `bloc/` or the domain. |
 | `core/constants/` | nothing | `api_urls.dart`, `firestore_collections.dart`, `environment.dart`, flags. Read only by the composition root — never by `data/`. No secrets in git. |
 | `service_locator.dart`, `features/<name>/<name>_module.dart` | everything (it composes) | The get_it instance at the root of `lib/`, plus one module per feature living in that feature. |
+| `app_router.dart` | feature `presentation/pages/`, `core/common/pages/`, `core/config/`, `lib/l10n/` | GoRouter, route paths, guards, at the root of `lib/`. Composes; no rules. |
 
 #### `core/config/`, `core/constants/`
 
 ```dart
 class AppTheme / class AppColors / class AppSpacing / class AppTextStyles  // core/config/theme/
-final appRouter = GoRouter(...) / class AppRoutes                          // core/config/router/
+final appRouter = GoRouter(...) / class AppRoutes                          // lib/app_router.dart
 class AppBlocObserver                                                      // bootstrap.dart
 class ApiUrls / class Environment / class FeatureFlags                     // core/constants/
 
@@ -478,10 +472,11 @@ injection module supplies from `ApiUrls` / `Environment`. `data/` importing `api
 source dependency pointing outward — the Dependency Rule violation, in miniature — and the
 fix is always injection, never a second copy of the constant.
 
-Routing lives in `core/config/router/`, not the domain, because navigation is a delivery
-mechanism: the same use cases must run from a widget test, a deep link, or a headless isolate.
-`app_router.dart` is the only legal importer of feature code inside `core/`; nothing else
-under `core/config/` or `core/constants/` may reach into a feature.
+Routing lives in `lib/app_router.dart`, beside `service_locator.dart` and not in the domain, because
+navigation is a delivery mechanism: the same use cases must run from a widget test, a deep link, or a
+headless isolate. The route table binds paths to feature pages the way the locator binds contracts to
+implementations, so it is composition root and imports feature `presentation/pages/`. Nothing under
+`core/` may reach into a feature.
 
 ---
 
@@ -491,6 +486,7 @@ under `core/config/` or `core/constants/` may reach into a feature.
 // main_prod.dart          → ensureInitialized, Firebase.initializeApp, bootstrap(Environment.prod)
 // bootstrap.dart          → configureDependencies, runApp
 // service_locator.dart    → final serviceLocator = GetIt.instance; calls one register*Module() per feature
+// app_router.dart         → final appRouter = GoRouter(...) + AppRoutes; binds paths to feature pages/
 // features/auth/auth_module.dart
 //                         → registerFactory(AuthBloc), registerLazySingleton for use cases,
 //                           repository (bound to its interface) and datasources.
