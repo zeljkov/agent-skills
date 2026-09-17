@@ -31,4 +31,4 @@ See [clean-architecture/README.md](software-engineering/clean-architecture/READM
 
 ## Installation guide
 
-Copy a skill folder into `.claude/skills/` in your project, or into `~/.claude/skills/` to make it global. Nested skills (`clean-start`, `clean-feature`, `clean-check`) are copied out alongside their parent.
+Copy a skill folder into your agent's project skills directory, or into its user-level skills directory to make it global. Nested skills (`clean-start`, `clean-feature`, `clean-check`) are copied out alongside their parent.
