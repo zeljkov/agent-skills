@@ -103,7 +103,7 @@ Give the subagent exactly:
 - the feature's entry from the breakdown, **verbatim** — name, description, dependencies;
 - its priority label from the development plan;
 - the paths of both source documents, and the feature's Phase 1 alignment record within them — required reading, not background: it is the agreed shape the plan is built on;
-- **the paths of the project's architecture rules files** — `CLAUDE.md`, `.claude/rules/*.md`, or whatever this project uses — when it has any: the technology-shaped decisions every plan in the run must conform to;
+- **the paths of the project's architecture rules files** — `AGENTS.md`, the agent's rules files, or whatever this project uses — when it has any: the technology-shaped decisions every plan in the run must conform to;
 - **the paths of every feature implementation plan already produced in this run**, with a one-line note of the conventions they established — stack, layer layout, naming, ports already defined, entities already modeled;
 - the `mode`, so the plan states whether it is a document to be executed later or immediately;
 - the `tests` setting, which decides §7 of the plan and nothing else.

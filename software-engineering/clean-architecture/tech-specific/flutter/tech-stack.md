@@ -14,7 +14,7 @@ Tech Stack & Guidelines
 | Value equality | `equatable` | Entities and value objects extend `Equatable` and list their fields in `props`. The only pub package `domain/` may import |
 | Backend | Firebase (Firestore + Auth) | Confined entirely behind data sources |
 | Networking | `http` + `connectivity_plus` | Firebase covers the app's own data; plain HTTP is for the few third-party endpoints. Both sit behind an interface in `core/infrastructure/` |
-| Routing | `go_router` | Declarative, deep-link capable; the route table is `lib/app_router.dart`, composition root beside `service_locator.dart` |
+| Routing | `go_router` | Declarative, deep-link capable; the route table is `lib/router/` (`AppRoutes` + `AppRouterProvider`), composition root beside `service_locator.dart` |
 | Localization | Flutter's own `gen-l10n` — `flutter_localizations` + `intl`, configured by `l10n.yaml` | The official Flutter approach (the `flutter-setup-localization` skill), not a third-party package. ARB catalogues in `lib/l10n/`; `flutter gen-l10n` runs from `generate: true` and writes `AppLocalizations` beside them, committed. Serbian (`app_sr.arb`) is the template. `AppLocalizations.of(context).someKey` is read in `pages/` and `widgets/` only — a BLoC emits a key name, never a sentence. `flutter_localizations` covers Material/Cupertino's own strings; `intl` covers date and number formatting |
 | Locale choice | `LocaleController` + `shared_preferences` | `gen-l10n` only reads the device locale, so first-launch Serbian, runtime switching and persistence are ours: a `ValueNotifier<Locale>` in `core/config/translations/`, reached through the `LocaleScope` inherited widget and awaited by `bootstrap.dart` before `runApp` |
 | Code generation | `freezed` + `flutter_gen` via `build_runner` | Freezed writes the sealed BLoC event/state unions in `presentation/`; `flutter_gen` types the asset and font references. Never in `domain/` — entities get equality from `equatable` |
@@ -47,7 +47,7 @@ Where that skill and this project differ, the difference is written down here.
    takes that list and not `AppLocalizations.supportedLocales`.
 
 **Where a string may be resolved.** `AppLocalizations` is read in `pages/`, `widgets/`,
-`app_router.dart` and `bootstrap.dart` only — `tool/check_architecture.dart` enforces it as the
+`router/` and `bootstrap.dart` only — `tool/check_architecture.dart` enforces it as the
 `translate-here` rule. A `Failure` carries a key or a developer-facing string, never a translated
 sentence; the bloc maps it to a getter name and the page resolves it. A shared widget under
 `core/common/` takes its display strings as constructor parameters and reads nothing itself.
@@ -68,8 +68,8 @@ The `dart-flutter` plugin (`flutter/agent-plugins`) is installed: an MCP server 
 
 **The toolchain goes through `dart-mcp-server`, never the shell.** `analyze_files`, `dart_format`,
 `dart_fix`, `pub`, `run_tests`, `launch_app` / `list_devices`, `hot_reload` / `hot_restart`,
-`get_runtime_errors`, `get_widget_tree`. `CLAUDE.md` → Commands carries the mapping;
-`.claude/hooks/prefer-dart-mcp.sh` blocks the shell equivalents at `PreToolUse`, with a
+`get_runtime_errors`, `get_widget_tree`. `AGENTS.md` → Commands carries the mapping;
+a pre-tool-use hook, `prefer-dart-mcp.sh`, blocks the shell equivalents, with a
 `# mcp-unavailable` escape hatch.
 
 **Skills, triaged.** Check this table on every task — both when you intend to use a skill and when you think none applies.
@@ -86,7 +86,7 @@ The `dart-flutter` plugin (`flutter/agent-plugins`) is installed: an MCP server 
 | `dart-use-pattern-matching` | **Apply.** The exhaustive `switch` over `Ok` / `Err` is the house idiom. |
 | `dart-generate-test-mocks` | **Apply only after a decision.** It brings `mockito` + `build_runner`; the architecture guide assumes hand-written fakes against the abstract data source. Pick one and record it here before the first test. |
 | `flutter-setup-localization` | **Governs**, with the two departures recorded above. |
-| `flutter-setup-declarative-routing` | **Reference only.** `go_router` is already configured in `lib/app_router.dart`; use the skill for mechanics, never to restructure what exists. Its second workflow, platform deep linking, is **deferred** — it needs a domain and a release fingerprint (O6, blocked on O4). |
+| `flutter-setup-declarative-routing` | **Reference only.** `go_router` is already configured in `lib/router/`; use the skill for mechanics, never to restructure what exists. Its second workflow, platform deep linking, is **deferred** — it needs a domain and a release fingerprint (O6, blocked on O4). |
 | `flutter-implement-json-serialization` | **Adapted.** Serialisation is `fromMap` / `toMap` against Firestore, lives in `data/models/`, and the entity never carries it. Take the mechanics, not the placement. |
 | `flutter-use-http-package` | **Adapted.** `http` is reached only behind an interface in `core/infrastructure/`, never from a bloc, page or use case. |
 | `flutter-apply-architecture-best-practices` | **Overruled.** Flutter's UI/Logic/Data layering with MVVM view models is a different decomposition end to end; `clean-architecture-structure.md` wins. |
