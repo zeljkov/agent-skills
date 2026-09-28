@@ -2,7 +2,7 @@
 
 A collection of skills for AI coding agents, in the [Agent Skills](https://agentskills.io/) format.
 
-Each skill is a folder with a `SKILL.md`; some carry `references/` and `evals/`.
+Each skill is a folder with a `SKILL.md`; some carry `references/`.
 
 ## Product development
 
@@ -28,6 +28,17 @@ Carries that plan to working code under Clean Architecture. `software-engineerin
 `clean-architecture/tech-specific/` pins the neutral rules to a stack. Currently shipped: **Dart & Flutter** — tech stack, full structure guide, a compressed variant, and testing.
 
 See [clean-architecture/README.md](software-engineering/clean-architecture/README.md) for the pipeline diagram and installation.
+
+## Employment
+
+Builds a resume from raw career content, then tailors it to one job posting. `employment/`
+
+| Skill | Function |
+| --- | --- |
+| **master-resume-builder** | Turns scattered career material into career records and a master resume, through a council of three: Screener, Surgeon, Stress Test. Never sees a job description. |
+| **resume-review-council** | Tailors a resume to one job description and preps the interview, through a council of four: Scanner, Surgeon, Stress Test, Sparring Partner. |
+
+Each council stage writes a handoff file, so a session can stop after any member and resume in a fresh one.
 
 ## Installation guide
 
