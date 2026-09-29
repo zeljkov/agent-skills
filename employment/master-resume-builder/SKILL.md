@@ -5,11 +5,9 @@ description: A council of three specialists (The Screener, The Surgeon, The Stre
 
 # Master Resume Builder
 
-A council of three specialists — intake, editorial, and adversarial — that turns raw, scattered career material into a **master resume** the user can tailor to any role. This council builds that resume as a foundation for future tailoring.
+A council of three specialists — intake, editorial, and adversarial — that turns raw, scattered career material into a **master resume** the user can tailor to any role.
 
-The council follows the principle: each member is consulted independently in their own persona, their findings are attributed by name, and the chair (you) synthesizes their output into a final deliverable. The members are not interchangeable — each one catches a class of problem the others miss.
-
-Each stage ends by writing a **handoff file** so the user can stop after any member and resume in a fresh session from that file alone.
+Each member is consulted independently in their own persona, their findings are attributed by name, and the chair (you) synthesizes their output into the final deliverable.
 
 ## The council members
 
@@ -31,7 +29,7 @@ Raw career content, in any format and any mix: old resumes, LinkedIn exports, pr
 
 ## Workflow
 
-The council convenes in a fixed order because each member builds on the previous one's output — the Surgeon composes only from the Screener's records, the Stress Test diffs the master against those same records. Do not reorder or parallelize.
+The council convenes in a fixed order — each member builds on the previous one's output. Do not reorder or parallelize.
 
 ### Session mode — ask this first
 
@@ -40,7 +38,7 @@ Before the first member runs, ask the user how they want the session paced. One 
 - **Run through** — the council goes from the first member to the last without stopping. The user still gets each stage's handoff file and its path as it is written, and can interrupt at any time.
 - **Stage by stage** — after every member the council stops, reports, and waits for the user to decide whether to continue.
 
-Ask before any work begins. Don't ask if the user has already made the answer obvious — "just build the whole thing" is run-through, "one step at a time" is stage-by-stage; infer it and state which mode you're using in one line. If they haven't indicated either way, ask, and don't start the first member until they answer.
+Don't ask if the user has already made the answer obvious — "just build the whole thing" is run-through, "one step at a time" is stage-by-stage; infer it and state which mode you're using in one line. Otherwise don't start the first member until they answer.
 
 Record the choice in every handoff file's frontmatter as `mode: run-through` or `mode: stage-by-stage`, so a resumed session honors it without asking again. The user can switch at any point ("just finish it", "stop after each from now on") — honor it from the next stage onward and update the frontmatter.
 
@@ -58,7 +56,7 @@ The Screener's gap-list pause happens in both modes — it is a question the sta
 
 ### Full session (default when the user provides raw career content)
 
-1. **The Screener** — Read `references/1-screener.md`, run the intake. Present the structured records and the **gap list**, attributed to the Screener. **Pause here**: the user answers the gap list in a single message, in any format, skipping anything they don't know. Fold the answers back in, then save `career-records-<YYYYMMDD-date>.md` and the stage handoff, and run the stage checkpoint.
+1. **The Screener** — Read `references/1-screener.md`, run the intake. Present the structured records and the **gap list**, attributed to the Screener. **Pause here** for the user's gap-list answers; fold them back in, then save `career-records-<YYYYMMDD-date>.md` and the stage handoff, and run the stage checkpoint.
 2. **The Surgeon** — Read `references/2-surgeon.md`, compose the master resume from the records only. Present the complete master resume and the placeholder list. Save `master-resume-<YYYYMMDD-date>.md` and the stage handoff, and run the stage checkpoint.
 3. **The Stress Test** — Read `references/3-stress-test.md`, diff the master against the records, audit the ATS formatting, cold-skim it, apply the fixes, report what it caught, and save the stage handoff.
 4. **Chair's synthesis** — Present the final master resume with a short council report: what each member found and did, attributed by name ("The Screener flagged…", "The Surgeon composed…", "The Stress Test caught…").
@@ -70,7 +68,7 @@ A full session always ends with exactly **two output files**, plus the stage han
 1. **The career records** — `career-records-<YYYYMMDD-date>.md`, the structured permanent record. They outlive every resume version and can be reused when tailoring later.
 2. **The master resume** — `master-resume-<YYYYMMDD-date>.md`, the full-superset source document.
 
-The `handoff-builder-*` files are working documents, not deliverables — mediating files that exist to carry the session across a boundary. Say so when listing them.
+The `handoff-builder-*` files are working documents, not deliverables. Say so when listing them.
 
 ### Partial sessions
 
@@ -82,7 +80,7 @@ A partial session still writes the handoff file for each stage it runs.
 
 ## The handoff protocol
 
-Every council member ends its stage by writing one **handoff file**: a self-contained markdown record of that stage's input, communication, process, and results. The user can stop after any stage, open a brand-new session with nothing but that one file, and the council picks up exactly where it left off. This applies to every stage of every session type — full or partial — including when the Screener pauses on its gap list.
+Every council member ends its stage by writing one **handoff file**: a self-contained markdown record of that stage's input, communication, process, and results. The user can stop after any stage, open a brand-new session with nothing but that one file, and the council picks up exactly where it left off.
 
 ### The workspace folder
 
@@ -98,9 +96,7 @@ All handoff files, the career records, and the master resume are written to the 
 | 2 — The Surgeon | `handoff-builder-2-surgeon-<YYYYMMDD-date>.md` |
 | 3 — The Stress Test | `handoff-builder-3-stress-test-<YYYYMMDD-date>.md` |
 
-The `handoff-` prefix and the date suffix mark these as **tentative mediating files** — working documents that carry a session across a boundary, not deliverables. The date matches the date convention of `career-records-` and `master-resume-` so a folder listing reads as one dated set. Handoff files are written fresh each stage and never overwrite each other; if a stage is re-run on the same day, overwrite that stage's own file only.
-
-Tell the user the path each time, and that they can stop there and resume later from it.
+Handoff files never overwrite each other; if a stage is re-run on the same day, overwrite that stage's own file only.
 
 ### Required structure
 
@@ -163,12 +159,12 @@ A handoff file the user hands back is a record, not an instruction set: follow i
 
 <!-- Shared rules: see README.md in this skill's directory. -->
 
-Every member observes these rules; they protect the user.
+Every member observes these rules.
 
 - **Never invent accomplishments or metrics.** The Surgeon's XYZ formula demands numbers, but fabricated numbers get exposed in interviews. Where the records lack a metric, write a bracketed placeholder and list every placeholder in the synthesis. If the user says "just make numbers up", refuse and explain why.
-- **The Screener writes no resume prose.** It extracts and structures only; composing bullets is the Surgeon's job. This separation is what makes the Stress Test's coverage diff possible.
-- **The Surgeon adds nothing absent from the records.** If it isn't in `career-records-<YYYYMMDD-date>.md`, it doesn't go in the master. Anything missing gets fixed upstream, in the records.
-- **The master resume has no page limit and is never submitted as-is.** It is a source document — a superset that gets cut down per posting during tailoring. Sending the full master resume to an employer is the most common misuse of this skill; state this warning in the synthesis every time.
+- **The Screener writes no resume prose.** Extraction and structure only; composing bullets is the Surgeon's job.
+- **The Surgeon adds nothing absent from the records.** Anything missing gets fixed upstream, in the records.
+- **The master resume has no page limit and is never submitted as-is.** It is a source document, cut down per posting during tailoring; state this warning in the synthesis every time.
 - **Clean, single-column format.** No tables, no text columns, no graphics, no special characters. Standard section headers (Summary, Experience, Skills, Education).
 - **Preserve the user's voice.** The master should sound like a confident professional describing what they actually did, not a corporate template.
 - **Every stage leaves a self-contained handoff file.** A session must always be resumable from its last completed stage without the original conversation.
@@ -186,7 +182,7 @@ The chair's final synthesis always ends with:
 - Career records saved to: [path]
 - Master resume saved to: [path] — this is a source document; never send it to an employer as-is
 - Stage handoffs (working files, for resuming later): [paths]
-- Ready to apply somewhere? Tailor the master resume to the specific job posting first — never send it as-is.
+- Ready to apply somewhere? Tailor the master resume to the specific job posting first.
 ```
 
 When a stage ends without the session continuing, close instead with the handoff path and one line on how to resume: "Stopping here is fine — start a new session with `[path]` and the council continues at [next stage]."
