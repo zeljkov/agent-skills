@@ -2,7 +2,7 @@
 
 A collection of skills for AI coding agents, in the [Agent Skills](https://agentskills.io/) format.
 
-Each skill is a folder with a `SKILL.md`; some carry `references/` and `evals/`.
+Each skill is a folder with a `SKILL.md`; some carry `references/`.
 
 ## Product development
 
@@ -29,6 +29,17 @@ Carries that plan to working code under Clean Architecture. `software-engineerin
 
 See [clean-architecture/README.md](software-engineering/clean-architecture/README.md) for the pipeline diagram and installation.
 
+## Employment
+
+Builds a resume from raw career content, then tailors it to one job posting. `employment/`
+
+| Skill | Function |
+| --- | --- |
+| **master-resume-builder** | Turns scattered career material into career records and a master resume, through a council of three: Screener, Surgeon, Stress Test. Never sees a job description. |
+| **resume-review-council** | Tailors a resume to one job description and preps the interview, through a council of four: Scanner, Surgeon, Stress Test, Sparring Partner. |
+
+Each council stage writes a handoff file, so a session can stop after any member and resume in a fresh one.
+
 ## Installation guide
 
-Copy a skill folder into `.claude/skills/` in your project, or into `~/.claude/skills/` to make it global. Nested skills (`clean-start`, `clean-feature`, `clean-check`) are copied out alongside their parent.
+Copy a skill folder into your agent's project skills directory, or into its user-level skills directory to make it global. Nested skills (`clean-start`, `clean-feature`, `clean-check`) are copied out alongside their parent.
