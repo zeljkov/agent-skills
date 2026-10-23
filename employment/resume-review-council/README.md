@@ -1,24 +1,23 @@
 # resume-review-council — maintainer notes
 
-This file is documentation for the maintainer. It is not read by the skill at runtime.
+Documentation for the maintainer; the skill does not read this file at runtime.
 
 ## Sibling skill
 
-`master-resume-builder` is the companion skill: it builds a master resume (`master-resume-<YYYYMMDD>.md`) plus the career records (`career-records-<YYYYMMDD>.md`) from raw career content, with no job description involved. `resume-review-council` is the next stage — it tailors that master resume to one specific posting.
+`master-resume-builder` builds a master resume (`master-resume-<YYYYMMDD>.md`) and career records (`career-records-<YYYYMMDD>.md`) from raw career content, with no job description involved. `resume-review-council` is the next stage: it tailors that master resume to one specific posting.
 
-The two skills deliberately do **not** name each other in their SKILL.md or reference files, to avoid one skill's session loading the other's context and consuming tokens. When a user has no job description, this skill suggests building a master resume first, in generic wording.
+The two skills deliberately do **not** name each other in their SKILL.md or reference files, so that one skill's session never loads the other's context. When a user has no job description, this skill suggests building a master resume first, in generic wording.
 
-**Shared rules:** both skills' `SKILL.md` charters contain the same four rules: never invent metrics, clean single-column format, preserve the user's voice, and every stage leaves a handoff file. The skills don't reference each other, so these rules are copied, not shared. When you change one of them in one skill, make the same change in the other.
+## Keep in sync by hand
 
-## Handoff protocol
+Because the skills don't reference each other, shared content is copied. When you change one of these in one skill, make the same change in the other.
 
-Both skills implement the same stage-handoff protocol, documented in the **handoff protocol** section of each skill's SKILL.md. Every council member ends its stage by writing one self-contained markdown file — input, communication, process, results report — into the workspace folder, so the user can stop after any stage and resume in a brand-new session with that file as the only input.
+- **Charter rules:** never invent accomplishments or metrics, clean single-column format, preserve the user's voice, every stage leaves a handoff file.
+- **Handoff protocol:** same structure, self-containment test, and resume procedure; the filenames, frontmatter fields, and what must be inlined differ.
 
-- This skill's files: `handoff-council-<stage>-<member>-<YYYYMMDD>.md`
-- Sibling skill's files: `handoff-builder-<stage>-<member>-<YYYYMMDD>.md`
+## Handoff naming
 
-The distinct `council`/`builder` infix keeps the two skills' handoffs from colliding in a shared workspace folder (both have a Surgeon and a Stress Test), and the frontmatter `handoff:` key names the producing skill so a session can refuse a file that belongs to the other one. The `handoff-` prefix plus the date suffix marks these as tentative mediating files, distinct from the deliverables (the application-named resume and interview plan).
+- This skill: `handoff-council-<stage>-<member>-<YYYYMMDD>.md`
+- Sibling skill: `handoff-builder-<stage>-<member>-<YYYYMMDD>.md`
 
-The load-bearing rule here is that **the full job description is inlined in every handoff file**. It is the one input no later member can reconstruct, and a resumed session that lacks it would have to guess — which the charter forbids. The stage-4 handoff doubles as a runnable interview plan.
-
-**Protocol sync:** the two handoff-protocol sections share their structure, self-containment rule, and resume procedure but differ in filenames, frontmatter fields, and what must be inlined. When editing one, check the other.
+The `council`/`builder` infix keeps the two skills' handoffs from colliding in a shared workspace folder (both have a Surgeon and a Stress Test), and the frontmatter `handoff:` key names the producing skill so a session can refuse a file that belongs to the other one. The date suffix matches the dated master-resume and career-records files, so a folder listing reads as one dated set.
